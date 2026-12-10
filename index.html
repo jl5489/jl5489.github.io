@@ -18,6 +18,24 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">
+{ "imports": { "three": "/assets/vendor/three/three.module.min.js", "three/addons/": "/assets/vendor/three/addons/" } }
+</script>
+<!-- Fetch three.js alongside the page rather than after it: both 3D scenes wait on it. -->
+<link rel="modulepreload" href="/assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/loaders/FontLoader.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/Pass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/shaders/CopyShader.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="/assets/vendor/three/addons/shaders/OutputShader.js">
 <style>body { margin: 0; } [hidden] { display: none !important; }</style>
 <title>Teoh Jia Liang</title>
 <meta name="description" content="Teoh Jia Liang: Power Platform and Nintex workflow builder in Johor Bahru, and the maker of Stride, Kira and Liangmale.">
@@ -1124,6 +1142,11 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 
 /* When the 3D icons are running, the app links stay for keyboard and screen readers only. */
 .holo.is-3d .stk { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; animation: none; }
+/* Flat "Ship It!" stands in for the 3D word while three.js loads, or for good if WebGL is unavailable. */
+.ship-still { position: absolute; z-index: 0; left: 62%; top: 45%; width: min(46%, 40rem); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 0.7rem 1.1rem rgb(190 110 110 / 0.28)); transition: opacity 0.6s ease; }
+.holo.is-3d .ship-still { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ship-still { transition: none; } }
 .holo.is-3d .stk:focus-visible { width: auto; height: auto; margin: 0; padding: 0.45em 0.8em 0.4em; clip-path: none; overflow: visible; left: 1rem; top: 6.4rem; transform: none; }
 .stk { text-decoration: none; }
 .holo-frame:has(canvas) { touch-action: pan-y; }
@@ -1440,6 +1463,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
     <div class="holo-frame">
       <div class="holo-grid" aria-hidden="true"></div>
       <canvas class="holo-3d" id="holo-3d" aria-hidden="true"></canvas>
+      <svg class="ship-still" id="ship-still" viewBox="-126 -866 4484 1224" aria-hidden="true" focusable="false"><defs><linearGradient id="ship-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe4dc"/><stop offset="0.5" stop-color="#f4c4b6"/><stop offset="1" stop-color="#e49b8b"/></linearGradient></defs><path fill="url(#ship-fill)" stroke="#fdeae4" stroke-width="275" stroke-linejoin="round" paint-order="stroke" d="M271 19 Q210 19 168 4 Q125 -11 98 -32 Q71 -52 57 -69 Q43 -86 40 -90 Q20 -115 16 -135 Q11 -155 22 -175 Q32 -195 57 -219 Q80 -241 102 -244 Q124 -246 146 -234 Q167 -222 187 -199 Q211 -172 228 -162 Q245 -153 267 -153 Q294 -153 311 -160 Q328 -166 336 -180 Q344 -193 344 -214 Q344 -231 327 -240 Q310 -250 282 -257 Q255 -264 221 -272 Q187 -281 154 -295 Q134 -303 115 -315 Q96 -327 80 -342 Q63 -358 51 -380 Q39 -401 32 -428 Q26 -455 26 -489 Q26 -550 56 -598 Q87 -646 140 -674 Q194 -702 262 -702 Q311 -702 346 -694 Q381 -686 404 -675 Q426 -664 438 -654 Q450 -645 453 -642 Q486 -612 489 -590 Q492 -569 465 -529 Q435 -486 406 -480 Q377 -475 339 -499 Q331 -505 323 -512 Q315 -520 302 -526 Q288 -531 261 -531 Q251 -531 241 -528 Q231 -524 224 -518 Q217 -513 212 -505 Q208 -497 208 -488 Q208 -467 224 -456 Q240 -444 266 -438 Q293 -432 325 -426 Q357 -420 390 -410 Q417 -401 442 -387 Q467 -373 486 -351 Q505 -329 516 -296 Q528 -264 528 -217 Q528 -152 503 -106 Q478 -61 438 -34 Q399 -6 354 6 Q310 19 271 19 Z M860 9 Q815 9 796 -4 Q777 -18 774 -39 Q770 -60 770 -82 L770 -638 Q770 -661 774 -682 Q778 -702 797 -715 Q816 -728 861 -728 Q906 -728 924 -714 Q943 -701 947 -680 Q951 -660 951 -637 L951 -455 Q966 -469 992 -484 Q1017 -498 1051 -498 Q1115 -498 1166 -464 Q1217 -431 1247 -374 Q1277 -317 1277 -245 L1277 -81 Q1277 -59 1273 -38 Q1269 -18 1250 -4 Q1232 9 1186 9 Q1142 9 1122 -4 Q1103 -17 1099 -38 Q1095 -59 1095 -83 L1095 -246 Q1095 -268 1087 -284 Q1079 -299 1064 -308 Q1049 -317 1028 -317 Q1001 -317 978 -300 Q955 -283 951 -261 L951 -81 Q951 -59 947 -38 Q943 -17 924 -4 Q906 9 860 9 Z M1630 9 Q1585 9 1566 -4 Q1547 -18 1543 -39 Q1540 -60 1540 -82 L1540 -408 Q1540 -430 1544 -450 Q1548 -471 1567 -484 Q1586 -498 1631 -498 Q1676 -498 1695 -484 Q1713 -471 1717 -450 Q1721 -429 1721 -406 L1721 -81 Q1721 -59 1717 -38 Q1713 -17 1695 -4 Q1676 9 1630 9 Z M1630 -547 Q1585 -547 1566 -560 Q1547 -574 1543 -595 Q1540 -616 1540 -638 Q1540 -661 1544 -682 Q1548 -702 1567 -715 Q1586 -728 1631 -728 Q1676 -728 1695 -714 Q1713 -701 1717 -680 Q1721 -659 1721 -637 Q1721 -615 1717 -594 Q1713 -573 1695 -560 Q1676 -547 1630 -547 Z M2256 -3 Q2207 -3 2171 -23 Q2135 -43 2112 -78 Q2089 -112 2078 -156 Q2067 -200 2068 -249 Q2069 -297 2080 -342 Q2092 -387 2115 -422 Q2138 -457 2173 -478 Q2208 -498 2256 -498 Q2300 -498 2342 -477 Q2383 -456 2416 -420 Q2449 -385 2468 -340 Q2487 -295 2487 -247 Q2487 -197 2468 -152 Q2449 -108 2416 -74 Q2384 -41 2342 -22 Q2301 -3 2256 -3 Z M2071 221 Q2027 221 2008 208 Q1989 195 1986 175 Q1982 155 1982 133 L1982 -410 Q1982 -432 1986 -452 Q1989 -472 2008 -486 Q2026 -499 2070 -499 Q2105 -499 2128 -490 Q2151 -480 2161 -460 L2161 132 Q2163 154 2158 174 Q2154 195 2135 208 Q2116 221 2071 221 Z M2232 -173 Q2252 -173 2268 -183 Q2285 -193 2295 -210 Q2305 -226 2305 -245 Q2305 -265 2296 -282 Q2286 -298 2270 -308 Q2253 -317 2233 -317 Q2213 -317 2196 -307 Q2180 -297 2170 -281 Q2161 -265 2161 -245 Q2161 -226 2171 -210 Q2181 -193 2197 -183 Q2213 -173 2232 -173 Z M3051 9 Q3006 9 2987 -4 Q2968 -18 2964 -40 Q2960 -61 2960 -83 L2960 -600 Q2960 -622 2964 -643 Q2968 -664 2987 -678 Q3006 -691 3052 -691 Q3098 -691 3116 -678 Q3135 -664 3139 -643 Q3143 -622 3143 -599 L3143 -82 Q3143 -60 3139 -39 Q3135 -18 3116 -4 Q3097 9 3051 9 Z M3673 9 Q3620 9 3581 -3 Q3542 -15 3517 -40 Q3491 -65 3479 -103 Q3466 -141 3466 -192 L3466 -580 Q3466 -603 3470 -622 Q3474 -642 3493 -654 Q3512 -667 3557 -667 Q3601 -667 3620 -654 Q3639 -640 3643 -619 Q3647 -598 3647 -576 L3647 -201 Q3647 -190 3649 -182 Q3650 -175 3653 -171 Q3656 -167 3661 -165 Q3666 -163 3674 -163 Q3700 -163 3721 -159 Q3741 -155 3753 -138 Q3764 -121 3764 -81 Q3764 -36 3750 -17 Q3736 2 3715 6 Q3694 9 3673 9 Z M3445 -493 L3562 -493 L3700 -498 Q3722 -498 3743 -494 Q3763 -490 3777 -471 Q3790 -452 3790 -406 Q3790 -364 3777 -345 Q3763 -326 3743 -321 Q3722 -316 3699 -316 L3572 -319 L3441 -319 Q3407 -321 3394 -341 Q3381 -361 3381 -407 Q3381 -450 3397 -472 Q3413 -493 3445 -493 Z M4124 -236 Q4079 -236 4060 -248 Q4041 -260 4037 -278 Q4033 -297 4033 -317 L4033 -612 Q4033 -632 4037 -651 Q4041 -670 4060 -682 Q4079 -695 4125 -695 Q4171 -695 4190 -682 Q4208 -670 4212 -650 Q4216 -631 4216 -611 L4216 -316 Q4216 -296 4212 -278 Q4208 -259 4189 -248 Q4170 -236 4124 -236 Z M4124 10 Q4066 10 4047 -12 Q4028 -35 4028 -87 Q4028 -109 4032 -131 Q4037 -153 4057 -168 Q4077 -182 4125 -182 Q4184 -182 4202 -160 Q4220 -138 4220 -85 Q4220 -63 4216 -41 Q4212 -19 4192 -4 Q4172 10 4124 10 Z"/></svg>
       <p class="mono h-tl">Teoh Jia Liang<br>Apps, after hours</p>
       <p class="mono h-tc">Stride · Kira <span lang="zh-Hans">记啦</span> · <span lang="zh-Hans">亮麻乐</span></p>
       <p class="mono h-tr">Each demo below is a working stand-in for the real feature. Go ahead and play.</p>
@@ -1452,6 +1476,37 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
       <p class="mono h-br">Scroll ↓</p>
     </div>
   </section>
+<script>
+/* Puts the flat "Ship It!" where the 3D word will appear, using the same layout as the 3D scene's resize(). */
+(function () {
+  var holo = document.getElementById('holo'), svg = document.getElementById('ship-still');
+  if (!holo || !svg || !window.ResizeObserver) return;
+  var frame = svg.parentElement, GW = 71.69, GH = 19.58, VIS = 2 * 110 * Math.tan(Math.PI / 12);
+  function place() {
+    var W = frame.clientWidth, H = frame.clientHeight;
+    if (!W || !H || holo.classList.contains('is-3d')) return;
+    var u = VIS / H, visW = VIS * W / H, phone = W < 760, k = phone ? 1.35 : 1.1, pad = 5.5 * k + 4;
+    var rx = phone ? (GW / 2) * 0.78 : GW / 2 + pad + 2, ry = phone ? Math.max(16, GH / 2 + 3) + pad : GH / 2 + pad;
+    var s, cx, cy;
+    if (phone) { s = Math.min(1.25, (visW * 0.72) / GW); cx = W / 2; cy = H / 2 - (VIS * 0.1) / u; }
+    else {
+      var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      var fr = frame.getBoundingClientRect(), hl = holo.querySelector('.h-bl').getBoundingClientRect();
+      var hTop = hl.top - fr.top, hRight = hl.right - fr.left;
+      var yTop = 5.8 * rem + 16, yBot = H - 2.6 * rem - 16, ex = rx + 9, ey = ry + 9;
+      var fit = function (x0, x1, y0, y1) { return { s: Math.min(1.25, (visW * 0.42) / GW, ((x1 - x0) * u) / (2 * ex), ((y1 - y0) * u) / (2 * ey)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; };
+      var above = fit(W * 0.12, W - 24, yTop, hTop - 16), beside = fit(hRight + 32, W - 24, yTop, yBot);
+      var best = above.s >= beside.s ? above : beside;
+      s = Math.max(0.05, best.s); cx = best.cx; cy = best.cy;
+    }
+    svg.style.width = (GW * s / u).toFixed(1) + 'px';
+    svg.style.left = cx.toFixed(1) + 'px';
+    svg.style.top = cy.toFixed(1) + 'px';
+  }
+  new ResizeObserver(place).observe(frame);
+  if (document.fonts) document.fonts.ready.then(place);
+})();
+</script>
   <section class="section" aria-label="Apps">
     <div class="wrap">
       <div class="work">
@@ -2519,9 +2574,6 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 })();
 </script>
 
-<script type="importmap">
-{ "imports": { "three": "/assets/vendor/three/three.module.min.js", "three/addons/": "/assets/vendor/three/addons/" } }
-</script>
 <script type="module">
 
 import * as THREE from 'three';
