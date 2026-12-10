@@ -1,0 +1,13 @@
+name: Check apps page
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  apps-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apps/index.html matches index.html
+        run: python3 build.py --check
