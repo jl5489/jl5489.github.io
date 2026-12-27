@@ -324,7 +324,7 @@ body[data-view="work"] {
   --radius-sm: 4px;
   --radius-md: 8px;
 }
-body[data-view="apps"] {
+body[data-view="apps"], body[data-view="apps"] .stage.kira {
   color-scheme: light;
   --paper: oklch(98.5% 0.004 70);
   --paper-2: oklch(96.3% 0.008 70);
@@ -442,26 +442,10 @@ body[data-view="certificates"] {
 .section-head h2 { font-size: var(--text-title); line-height: 1.02; letter-spacing: -0.02em; }
 .section-head p { color: var(--muted); max-width: var(--measure); }
 
-/* ---------- Work · split rows ---------- */
-.work { display: grid; gap: var(--space-4xl); }
-.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); align-items: center; }
-@media (min-width: 900px) {
-  .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-3xl); }
-  .split.flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
-  .split.flip .split-text { order: 2; }
-}
-.split-text { display: grid; gap: var(--space-lg); align-content: start; }
 .proj-top { display: flex; align-items: center; gap: var(--space-md); }
 .proj-icon { width: 48px; height: 48px; border-radius: 12px; display: block; box-shadow: var(--shadow); }
 .proj-top .label { display: block; }
-.split-text h3 { font-size: var(--text-title); line-height: 1; letter-spacing: -0.02em; }
-.split-text h3 small { font-family: var(--font-body); font-size: 0.42em; color: var(--muted); letter-spacing: 0; margin-left: 0.3em; font-weight: 400; }
-.split-text > p { max-width: var(--measure); }
 .facts { margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
-.facts > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--rule); }
-.facts dt { padding-top: 0.2rem; color: var(--accent-ink); }
-.facts dd { margin: 0; font-size: var(--text-small); color: var(--ink-2); }
-@media (max-width: 480px) { .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } }
 .proj-links { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); align-items: center; }
 .private { font-family: var(--font-label); font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule-2); border-radius: var(--radius-pill); padding: 0.35rem 0.7rem; white-space: nowrap; }
 
@@ -502,23 +486,13 @@ body[data-view="certificates"] {
 .scrub::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--on-dark); border: 3px solid var(--accent); }
 
 /* Stride video + real screens */
-.stride-stage {
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(0.6rem, 1.4vw, 1rem); align-items: center;
-  background: var(--sky-2); border-color: var(--sky-3);
-}
 .vid { position: relative; border-radius: 14px; overflow: clip; aspect-ratio: 9 / 16; background: var(--brown); box-shadow: var(--shadow); }
 .vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .vid-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xl) var(--space-sm) var(--space-sm); background: linear-gradient(0deg, var(--scrim) 0%, var(--scrim-0) 100%); }
 .v-time { color: var(--on-dark); min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
-.vid-side { display: contents; }
 .shot { margin: 0; display: grid; gap: var(--space-xs); }
 .shot img { width: 100%; height: auto; aspect-ratio: 420 / 863; display: block; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); box-shadow: var(--shadow); }
 .shot figcaption { text-align: center; color: var(--ink-2); }
-.real-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.25rem); margin-top: var(--space-md); padding: clamp(1.1rem, 2.6vw, 2.25rem); border-radius: var(--radius-md); background: var(--paper-2); border: 1px solid var(--rule); }
-@media (max-width: 520px) {
-  .stride-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vid { grid-column: 1 / -1; }
-}
 
 /* Kira */
 .kira { display: grid; gap: var(--space-lg); align-content: start; }
@@ -892,9 +866,6 @@ body[data-view="work"] .stat-n { letter-spacing: -0.04em; }
 
 /* Apps: Stride's plum-to-orange, condensed capitals, forward lean. */
 body[data-view="apps"] :is(h1, h2, h3) { letter-spacing: 0.004em; line-height: 0.95; }
-body[data-view="apps"] .split h3 { font-size: clamp(2.6rem, 4vw + 1rem, 4.6rem); line-height: 0.9; }
-body[data-view="apps"] .split h3 small { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
-body[data-view="apps"] .split-text .label { color: var(--accent-ink); }
 body[data-view="apps"] .stage { border-color: var(--rule); box-shadow: var(--shadow); }
 body[data-view="apps"] .proj-icon { border-radius: 14px; }
 
@@ -971,8 +942,7 @@ body[data-view="certificates"] .page-head .label { color: var(--accent-ink); }
 .pet-state { position: absolute; left: var(--space-md); top: var(--space-md); margin: 0; color: var(--ink); }
 .pet-ripple { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid var(--accent-ink); pointer-events: none; animation: pet-ripple 0.9s var(--ease-out) forwards; }
 .pet-sword { position: absolute; width: 5px; height: 58px; border-radius: 2px; background: linear-gradient(var(--ink), var(--accent-ink)); pointer-events: none; animation: pet-sword 0.9s var(--ease-in) both; }
-.pet-field { margin-top: var(--space-md); }
-.cursor-strip { margin: var(--space-xl) 0 0; display: grid; gap: var(--space-xs); }
+.cursor-strip { margin: 0; display: grid; gap: var(--space-xs); }
 .cursor-strip img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--rule); }
 @keyframes pet-bob { 50% { transform: translateY(-4px); } }
 @keyframes pet-breathe { 50% { transform: scale(1.03, 0.97); } }
@@ -1168,7 +1138,7 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .g-ring, .seal-spin, .seal-stamp { animation: none; } }
 
 /* Chibi demo: the screen-share toggle shows the companion stepping out of the way. */
-.pet-share { display: inline-flex; align-items: center; gap: 0.55em; margin-top: var(--space-sm); padding: 0.55em 0.9em; border: 1px solid var(--line, currentColor); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+.pet-share { display: inline-flex; align-items: center; gap: 0.55em; padding: 0.55em 0.9em; border: 1px solid var(--line, currentColor); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 .pet-share .dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--muted, currentColor); opacity: 0.5; }
 .pet-share[aria-pressed="true"] .dot { background: var(--accent); opacity: 1; }
 .pet-share:hover { background: color-mix(in oklch, var(--ink) 6%, transparent); }
@@ -1181,15 +1151,116 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .cert-verify { font-size: 0.85rem; letter-spacing: 0.04em; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cert-verify:hover { text-decoration-thickness: 2px; }
 
-/* Stride: three phone screenshots side by side, scrolling sideways on small screens */
-.stride-shots { margin: var(--space-lg) 0 0; }
-.stride-shots .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); max-width: 46rem; }
-.stride-shots img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--rule); background: var(--card); }
-.stride-shots figcaption { margin-top: var(--space-sm); }
-@media (max-width: 560px) {
-  .stride-shots .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-xs); }
-  .stride-shots img { scroll-snap-align: start; }
+/* Apps: four chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
+.ch { position: relative; isolation: isolate; overflow: clip; background: var(--ch-bg); color: var(--ink-2); padding-block: clamp(5rem, 10vw, 9rem); }
+.ch-dark {
+  --ink: var(--on-dark); --ink-2: var(--on-dark-2); --muted: var(--on-dark-muted);
+  --rule: var(--on-dark-rule); --rule-2: var(--on-dark-rule-2); --focus: var(--accent-hi); --accent-ink: var(--accent-hi);
 }
+.ch-stride { --ch-bg: oklch(15% 0.025 45); }
+.ch-kira { --ch-bg: radial-gradient(75% 55% at 50% 48%, oklch(41% 0.135 18) 0%, oklch(23% 0.08 16) 100%); }
+.ch-mj { --ch-bg: radial-gradient(75% 60% at 50% 50%, oklch(43% 0.085 162) 0%, oklch(22% 0.045 165) 100%); }
+.ch-chibi { --ch-bg: linear-gradient(180deg, oklch(93% 0.06 78) 0%, oklch(86% 0.11 62) 100%); --accent-ink: oklch(42% 0.15 36); --muted: oklch(38% 0.03 50); }
+/* Stride is lit by its own flyover: the video's poster, blurred across the whole chapter. */
+.ch-stride::before {
+  content: ""; position: absolute; z-index: -1; inset: -8%; opacity: 0.5; filter: blur(38px) saturate(1.5);
+  background: url("/assets/img/stride-video-poster.webp") 50% 58% / cover;
+}
+.ch-stride::after { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(55% 42% at 50% 47%, oklch(66% 0.19 45 / 0.5) 0%, oklch(15% 0.025 45 / 0.35) 60%, oklch(13% 0.02 45 / 0.9) 100%); }
+
+.ch-head { display: grid; gap: var(--space-lg); }
+.ch h3 { font-size: clamp(4.6rem, 10.5vw, 8.6rem); line-height: 0.82; white-space: nowrap; letter-spacing: -0.005em; }
+.ch h3 small { display: block; margin-top: 1em; font: 500 clamp(1rem, 1.3vw, 1.25rem) / 1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.ch :is(#kira-title, #mj-title) small { margin-top: 1.7em; }
+.ch .proj-top { min-height: 48px; }
+.ch .proj-top .label { color: var(--accent-ink); }
+.ch-intro { display: grid; gap: var(--space-lg); align-content: end; }
+.ch-intro > p { font-size: var(--text-lede); max-width: 46ch; }
+.ch .textlink { color: var(--ink); }
+
+.show { display: grid; gap: var(--space-lg); align-items: center; margin-block: clamp(3rem, 6vw, 5.5rem) var(--space-xl); }
+.ch .shot { gap: var(--space-sm); }
+.ch .shot figcaption { color: var(--ink-2); }
+.ch .shot img, .ch .vid { border-radius: 18px; border: 0; box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.16), 0 40px 70px -24px oklch(0% 0 0 / 0.7); }
+.ch .stage { box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.1), 0 50px 90px -34px oklch(0% 0 0 / 0.6); }
+.ch .stage.kira { color: var(--ink-2); border-radius: 18px; }
+.ch .demo-note { max-width: 74ch; margin-bottom: var(--space-2xl); }
+.facts > div { display: grid; gap: var(--space-xs); align-content: start; padding-block: var(--space-md); border-bottom: 1px solid var(--rule); }
+.facts dt { color: var(--accent-ink); }
+.facts dd { margin: 0; font-size: var(--text-small); color: var(--ink-2); }
+
+/* The mahjong table: large tiles on green felt */
+.ch-mj .felt { width: 100%; box-sizing: border-box; border-radius: 28px; padding-block: clamp(1.4rem, 3vw, 2.5rem); border: 0; overflow: visible; background: radial-gradient(70% 90% at 50% 35%, oklch(50% 0.1 160) 0%, oklch(34% 0.075 163) 100%); }
+.ch-mj .felt { box-shadow: inset 0 0 0 1px oklch(100% 0 0 / 0.14), inset 0 0 0 12px oklch(27% 0.045 60), 0 60px 90px -30px oklch(0% 0 0 / 0.65); padding-inline: clamp(1.7rem, 4vw, 3.2rem); }
+.ch-mj .seat, .ch-mj .felt .label { color: var(--on-dark-2); }
+
+.pet-side { display: grid; gap: var(--space-lg); align-content: space-between; }
+.pet-share { justify-self: start; }
+#pet-type { font-family: var(--font-body); }
+.ch .proj-icon { box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.18), 0 12px 24px -10px oklch(0% 0 0 / 0.6); }
+.icon-tile { display: grid; place-items: center; background: var(--tile-face); color: var(--tile-green); font: 600 1.7rem / 1 "Noto Serif SC", "Songti SC", "SimSun", serif; }
+.icon-chibi { background: var(--card); }
+.ch-chibi .pet-stage { background: linear-gradient(180deg, oklch(97% 0.03 85), oklch(90% 0.09 65)); border-radius: 18px; }
+
+@media (min-width: 900px) {
+  .ch-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); }
+  .ch-head .proj-top { grid-column: 1 / -1; }
+  .ch-stride .show { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; }
+  .ch-kira .show { grid-template-columns: 1fr 2.3fr 1fr; gap: var(--space-2xl); }
+  .ch-chibi .show { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: stretch; }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-xl); }
+  .facts > div { border-bottom: 0; }
+  .ch-mj .tile { width: clamp(44px, 4.9vw, 64px); font-size: clamp(1.6rem, 2.6vw, 2.2rem); border-radius: 7px; }
+  .ch-mj .tile.num { font-size: clamp(1.1rem, 1.8vw, 1.5rem); }
+  .ch-mj .hand { flex-wrap: nowrap; }
+  .ch-mj .felt { gap: var(--space-xl); }
+  .ch-mj .mj-msg:not(.win) { font-size: var(--text-lede); }
+  .ch-mj .wall button { width: 64px; font-size: 1.9rem; border-radius: 7px; }
+  .ch-mj .wall button.is-up.num { font-size: 1.3rem; }
+}
+@media (max-width: 899px) {
+  .ch h3 { font-size: clamp(3.8rem, 18.5vw, 6rem); }
+  .ch-stride .vid { width: 100%; max-width: 24rem; justify-self: center; }
+  .show { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); }
+  .show > :is(.vid, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
+  .show > .pet-side { order: 0; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .ch-stride .show { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Out of order at first, then everything squares up as you scroll. Browsers without scroll-driven animation, and visitors who ask for less motion, see the finished layout. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes ch-square { from { transform: perspective(1400px) translate3d(var(--fx, 0), var(--fy, 0), var(--fz, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg)); } }
+    .show { view-timeline: --show block; }
+    .show > :is(.shot, .vid, .stage, .pet-side), .ch-mj .hand:not(.is-win) .tile {
+      animation: ch-square auto cubic-bezier(0.45, 0.05, 0.3, 1) backwards; animation-timeline: --show; animation-range: entry 25% cover 54%;
+    }
+    .show > :nth-child(1) { --fx: -26%; --fy: 170px; --fz: 120px; --rx: 24deg; --ry: 48deg; --rz: -24deg; }
+    .show > :nth-child(2) { --fx: 18%; --fy: -90px; --fz: -260px; --rx: -18deg; --ry: -38deg; --rz: 15deg; }
+    .show > :nth-child(3) { --fy: 120px; --fz: -160px; --rx: 38deg; --rz: -7deg; }
+    .show > :nth-child(4) { --fx: -22%; --fy: -70px; --fz: -220px; --rx: 14deg; --ry: 40deg; --rz: -17deg; }
+    .show > :nth-child(5) { --fx: 28%; --fy: 190px; --fz: 140px; --rx: 22deg; --ry: -50deg; --rz: 26deg; }
+    .ch-kira .show > :nth-child(2) { --fx: 0; --fy: 110px; --fz: -260px; --rx: 34deg; --ry: 0deg; --rz: 4deg; }
+    .ch-kira .show > :nth-child(3) { --fx: 24%; --fy: 60px; --fz: 100px; --rx: 18deg; --ry: -46deg; --rz: 20deg; }
+    .ch-mj .show > .stage { --fx: 0; --fy: 60px; --fz: -120px; --rx: 46deg; --ry: 0deg; --rz: 0deg; }
+    .ch-chibi .show > .stage { --fx: -8%; --fy: 80px; --fz: -80px; --rx: 20deg; --ry: 26deg; --rz: -6deg; }
+    .ch-chibi .show > .pet-side { --fx: 12%; --fy: 60px; --fz: -60px; --rx: 10deg; --ry: -26deg; --rz: 6deg; }
+    .ch-mj .tile { --fz: 0; --ry: 0deg; --rx: 0deg; }
+    .ch-mj .meld:nth-child(1) { --fx: 210%; --fy: -70px; }
+    .ch-mj .meld:nth-child(2) { --fx: -260%; --fy: 90px; }
+    .ch-mj .meld:nth-child(3) { --fx: 170%; --fy: 60px; }
+    .ch-mj .meld:nth-child(4) { --fx: -190%; --fy: -80px; }
+    .ch-mj .meld:nth-child(5) { --fx: -90%; --fy: 130px; }
+    .ch-mj .tile:nth-child(1) { --rz: -64deg; }
+    .ch-mj .tile:nth-child(2) { --rz: 38deg; --fy: 40px; }
+    .ch-mj .tile:nth-child(3) { --rz: 118deg; --fx: 60%; }
+    @media (max-width: 899px) {
+      .show > :is(.shot, .vid, .stage, .pet-side) { animation-timeline: view(); animation-range: entry 10% cover 46%; }
+      .show > :nth-child(n) { --fz: -60px; }
+    }
+  }
+}
+
 /* Apps: header lines up with the full-width frame below it, so name and frame edge match on wide screens */
 body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12px, 3vw, 44px) + 1rem); padding-right: calc(clamp(12px, 3vw, 44px) + 1rem); }
 @media (max-width: 760px) { body[data-view="apps"] .nav .wrap { padding-left: calc(10px + 1rem); padding-right: calc(10px + 1rem); } }
@@ -1505,32 +1576,27 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
   if (document.fonts) document.fonts.ready.then(place);
 })();
 </script>
-  <section class="section" aria-label="Apps">
-    <div class="wrap">
-      <div class="work">
-        <!-- Stride -->
-        <article class="split" aria-labelledby="stride-title">
-          <div class="split-text">
-            <div class="proj-top">
+  <section class="chapters" aria-label="Apps">
+    <article class="ch ch-stride ch-dark" aria-labelledby="stride-title">
+      <div class="wrap">
+        <header class="ch-head">
+          <div class="proj-top">
               <img class="proj-icon" src="/assets/img/stride-icon.webp" alt="" width="44" height="44" loading="lazy">
               <div><span class="label">Android · Web · Flutter · Firebase</span></div>
             </div>
-            <h3 id="stride-title">Stride <small>v3.6.11</small></h3>
+          <h3 id="stride-title">Stride <small>v3.6.11</small></h3>
+          <div class="ch-intro">
             <p>A free running and cycling app with a companion website. Every run turns into a 3D flyover: the camera starts above the map, tilts into real terrain and chases your line. Stride records it as a video you can post straight to your stories.</p>
-            <dl class="facts">
-              <div><dt class="label">3D video</dt><dd>Satellite imagery draped on elevation tiles with MapLibre GL, recorded on the phone and shared as MP4, like the one beside this.</dd></div>
-              <div><dt class="label">Record</dt><dd>Run, ride, walk and hike with a live 3D map, voice coach in English or <span lang="zh-Hans">中文</span>, auto-pause and saved routes.</dd></div>
-              <div><dt class="label">Together</dt><dd>Group runs with live positions, group chats, cheers, friends by email or QR code.</dd></div>
-              <div><dt class="label">Analyse</dt><dd>Splits with grade-adjusted pace, pace and heart-rate zones, effort score, best efforts from 400 m to 50 km.</dd></div>
-            </dl>
             <div class="proj-links">
               <a class="textlink" href="https://getstride.web.app" target="_blank" rel="noopener">getstride.web.app ↗</a>
               <a class="textlink" href="https://github.com/jl5489/stride-releases" target="_blank" rel="noopener">Download the APK ↗</a>
             </div>
           </div>
-          <div class="demo">
-            <div class="stage stride-stage">
-              <div class="vid" id="vid-box">
+        </header>
+        <div class="show">
+          <figure class="shot"><img src="/assets/img/stride-group-lobby.webp" alt="Stride group run lobby with the host waiting for runners to join" width="360" height="733" loading="lazy"><figcaption class="label">Group run</figcaption></figure>
+          <figure class="shot"><img src="/assets/img/stride-home.webp" alt="Stride home screen: weekly distance, a four-week streak, a best-time-to-run weather card and recent activities" width="420" height="863" loading="lazy"><figcaption class="label">Home</figcaption></figure>
+          <div class="vid" id="vid-box">
                 <video id="stride-vid" poster="/assets/img/stride-video-poster.webp" muted loop playsinline preload="none" aria-label="Stride 3D flyover video of a 21.7 km half marathon">
                   <source src="/stride-3d.mp4" type="video/mp4">
                   <source src="/stride-3d.webm" type="video/webm">
@@ -1544,37 +1610,36 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
                   <span class="label v-time" id="v-time">0:00</span>
                 </div>
               </div>
-              <div class="vid-side">
-                <figure class="shot"><img src="/assets/img/stride-home.webp" alt="Stride home screen: weekly distance, a four-week streak, a best-time-to-run weather card and recent activities" width="420" height="863" loading="lazy"><figcaption class="label">Home</figcaption></figure>
-                <figure class="shot"><img src="/assets/img/stride-profile.webp" alt="Stride profile: 180 km all time, 88 activities and a 12-week distance chart" width="420" height="863" loading="lazy"><figcaption class="label">Progress</figcaption></figure>
-              </div>
-            </div>
-            <figure class="stride-shots"><div class="shots"><img src="/assets/img/stride-group-lobby.webp" alt="Stride group run lobby with the host waiting for runners to join" width="360" height="733" loading="lazy"><img src="/assets/img/stride-recording.webp" alt="Stride recording screen with the map, GPS status, time, pace and distance" width="360" height="733" loading="lazy"><img src="/assets/img/stride-progress.webp" alt="Stride progress page with monthly challenges, year in running and best efforts" width="360" height="733" loading="lazy"></div><figcaption class="label">Group run lobby, recording a run, and progress. Map and room code blurred.</figcaption></figure>
-            <p class="demo-note">The real 3D video Stride made from my half marathon on 7 November 2026, exported and shared straight from the phone. Screens from my own account.</p>
-          </div>
-        </article>
-
-        <!-- Kira -->
-        <article class="split flip" aria-labelledby="kira-title">
-          <div class="split-text">
-            <div class="proj-top">
+          <figure class="shot"><img src="/assets/img/stride-recording.webp" alt="Stride recording screen with the map, GPS status, time, pace and distance" width="360" height="733" loading="lazy"><figcaption class="label">Recording</figcaption></figure>
+          <figure class="shot"><img src="/assets/img/stride-progress.webp" alt="Stride progress page with monthly challenges, year in running and best efforts" width="360" height="733" loading="lazy"><figcaption class="label">Progress</figcaption></figure>
+        </div>
+        <p class="demo-note">The video is the real one Stride made from my half marathon on 7 November 2026, exported and shared straight from the phone. Screens from my own account; map and room code blurred.</p>
+        <dl class="facts">
+              <div><dt class="label">3D video</dt><dd>Satellite imagery draped on elevation tiles with MapLibre GL, recorded on the phone and shared as MP4, like the one above.</dd></div>
+              <div><dt class="label">Record</dt><dd>Run, ride, walk and hike with a live 3D map, voice coach in English or <span lang="zh-Hans">中文</span>, auto-pause and saved routes.</dd></div>
+              <div><dt class="label">Together</dt><dd>Group runs with live positions, group chats, cheers, friends by email or QR code.</dd></div>
+              <div><dt class="label">Analyse</dt><dd>Splits with grade-adjusted pace, pace and heart-rate zones, effort score, best efforts from 400 m to 50 km.</dd></div>
+            </dl>
+      </div>
+    </article>
+    <article class="ch ch-kira ch-dark" aria-labelledby="kira-title">
+      <div class="wrap">
+        <header class="ch-head">
+          <div class="proj-top">
               <img class="proj-icon" src="/assets/img/kira-icon.webp" alt="" width="44" height="44" loading="lazy">
               <div><span class="label">PWA · Android · Vanilla JS · Capacitor</span></div>
             </div>
-            <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.3.2</small></h3>
+          <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.3.2</small></h3>
+          <div class="ch-intro">
             <p>An ad-free money manager that mostly keeps itself. Pay with Touch 'n Go or your bank app and the payment is already waiting to be confirmed. <em>Kira</em> means "to count" in Malay; <span lang="zh-Hans">记啦</span> means "logged it!"</p>
-            <dl class="facts">
-              <div><dt class="label">Auto-log</dt><dd>Reads payment alerts from Malaysian bank apps, e-wallets and bank SMS on Android. Nothing is saved until you tap ✓.</dd></div>
-              <div><dt class="label">Scan</dt><dd>Receipts and history screenshots read on the phone with ML Kit, in English, Malay and Chinese. Nothing is uploaded.</dd></div>
-              <div><dt class="label">Plan</dt><dd>Budgets with rollover, recurring bills it spots by itself, credit-card statement cycles, installment plans.</dd></div>
-              <div><dt class="label">Privacy</dt><dd>No ads, no subscriptions, no tracking. Works offline; syncs only to your own Google account.</dd></div>
-            </dl>
             <div class="proj-links">
               <a class="textlink" href="https://kira-jl5489.web.app" target="_blank" rel="noopener">kira-jl5489.web.app ↗</a>
             </div>
           </div>
-          <div class="demo">
-            <div class="stage kira">
+        </header>
+        <div class="show">
+          <figure class="shot"><img src="/assets/img/kira-notifications.webp" alt="Kira's Payments from notifications sheet listing five payments from GXBank and MAE, each with record, edit and ignore buttons. Names and amounts blurred." width="420" height="863" loading="lazy"><figcaption class="label">Payments to confirm</figcaption></figure>
+          <div class="stage kira">
               <div class="tabs" role="tablist" aria-label="Kira features">
                 <button type="button" role="tab" id="kt-auto" aria-controls="kp-auto" aria-selected="true">Auto-log</button>
                 <button type="button" role="tab" id="kt-scan" aria-controls="kp-scan" aria-selected="false" tabindex="-1">Scan receipt</button>
@@ -1626,30 +1691,31 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
                 </div>
               </div>
             </div>
-            <p class="demo-note">Try it above with sample data. Below, the same features in the real app, from my own phone.</p>
-            <div class="real-shots">
-              <figure class="shot"><img src="/assets/img/kira-notifications.webp" alt="Kira's Payments from notifications sheet listing five payments from GXBank and MAE, each with record, edit and ignore buttons. Names and amounts blurred." width="420" height="863" loading="lazy"><figcaption class="label">Payments from notifications</figcaption></figure>
-              <figure class="shot"><img src="/assets/img/kira-review-receipt.webp" alt="Kira's Review receipt sheet: two items read from a bakery receipt, service charge, tax and rounding fields, and a Save RM 10.40 button. Account balance blurred." width="420" height="863" loading="lazy"><figcaption class="label">Receipt review</figcaption></figure>
-            </div>
-          </div>
-        </article>
-
-        <!-- Liangmale -->
-        <article class="split" aria-labelledby="mj-title">
-          <div class="split-text">
-            <div class="proj-top">
+          <figure class="shot"><img src="/assets/img/kira-review-receipt.webp" alt="Kira's Review receipt sheet: two items read from a bakery receipt, service charge, tax and rounding fields, and a Save RM 10.40 button. Account balance blurred." width="420" height="863" loading="lazy"><figcaption class="label">Receipt review</figcaption></figure>
+        </div>
+        <p class="demo-note">The panel with the tabs works: try it with sample data. The other two are the same features in the real app, from my own phone.</p>
+        <dl class="facts">
+              <div><dt class="label">Auto-log</dt><dd>Reads payment alerts from Malaysian bank apps, e-wallets and bank SMS on Android. Nothing is saved until you tap ✓.</dd></div>
+              <div><dt class="label">Scan</dt><dd>Receipts and history screenshots read on the phone with ML Kit, in English, Malay and Chinese. Nothing is uploaded.</dd></div>
+              <div><dt class="label">Plan</dt><dd>Budgets with rollover, recurring bills it spots by itself, credit-card statement cycles, installment plans.</dd></div>
+              <div><dt class="label">Privacy</dt><dd>No ads, no subscriptions, no tracking. Works offline; syncs only to your own Google account.</dd></div>
+            </dl>
+      </div>
+    </article>
+    <article class="ch ch-mj ch-dark" aria-labelledby="mj-title">
+      <div class="wrap">
+        <header class="ch-head">
+          <div class="proj-top"><span class="proj-icon icon-tile" lang="zh-Hant" aria-hidden="true">發</span>
               <div><span class="label">Browser game · Node.js · WebSocket</span></div>
             </div>
-            <h3 id="mj-title" lang="zh-Hans">亮麻乐 <small>Liangmale</small></h3>
-            <p>Cantonese mahjong that runs in a phone browser. Open a room, share its six-digit code, and bots take any seats your friends leave empty.</p>
-            <dl class="facts">
-              <div><dt class="label">Rules</dt><dd>A Cantonese rules engine that checks itself by playing 300 bot-versus-bot games.</dd></div>
-              <div><dt class="label">Server</dt><dd>One stateful Node process pushing every move over WebSocket, deployable to Render, Fly.io or Cloud Run.</dd></div>
-            </dl>
+          <h3 id="mj-title" lang="zh-Hans">亮麻乐 <small>Liangmale</small></h3>
+          <div class="ch-intro">
+            <p>Cantonese mahjong that runs in a phone browser, with friends, bots, or both at the table.</p>
             <div class="proj-links"><span class="private">Private project</span></div>
           </div>
-          <div class="demo">
-            <div class="stage felt">
+        </header>
+        <div class="show">
+          <div class="stage felt">
               <div class="felt-top">
                 <div class="room"><span class="label">Room</span><span class="room-code">482915</span></div>
                 <div class="seats" aria-label="Seats"><span class="seat on">You</span><span class="seat on">Friend</span><span class="seat">Bot</span><span class="seat">Bot</span></div>
@@ -1665,26 +1731,28 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
               <div class="wall" id="mj-wall" role="group" aria-label="Wall: pick a tile to draw"></div>
               <button type="button" class="mini" id="mj-reset" hidden>Deal again</button>
             </div>
-            <p class="demo-note">A one-hand teaser. The real game deals, scores and plays bots on the server.</p>
-          </div>
-        </article>
-        <!-- Cursor suite -->
-        <article class="split flip" aria-labelledby="cur-title">
-          <div class="split-text">
-            <div class="proj-top"><div><span class="label">Windows · PowerShell · C#</span></div></div>
-            <h3 id="cur-title">Chibi desktop companion</h3>
-            <p>A small character that lives on the Windows desktop and follows the mouse around. It slashes while you type, sends a ripple out when you click, and curls up to sleep when the computer goes quiet. It ships with a cursor set I drew to match.</p>
-            <dl class="facts">
-              <div><dt class="label">Reacts</dt><dd>Slashes while you type, ripples on click, and after a long typing combo, swords fall from the sky.</dd></div>
-              <div><dt class="label">Sleeps</dt><dd>Dozes off after a set number of idle seconds and wakes the moment you move.</dd></div>
-              <div><dt class="label">Discreet</dt><dd>Gets out of the way by itself: it hides when a video or game goes fullscreen, and when you take a screenshot, record or share your screen, so it never turns up in a meeting or a capture. It can also hide while the PC is busy loading. Each rule is a checkbox in settings.</dd></div>
-              <div><dt class="label">Light</dt><dd>Keeps clear of the cursor and taskbar, and uses about 30 MB of memory.</dd></div>
-              <div><dt class="label">Privacy</dt><dd>It only notices that a key was pressed, never which key.</dd></div>
+        </div>
+        <p class="demo-note">A one-hand teaser. The real game deals, scores and plays bots on the server.</p>
+        <dl class="facts">
+              <div><dt class="label">Rooms</dt><dd>Open a room and share its six-digit code. Nothing to install.</dd></div>
+              <div><dt class="label">Bots</dt><dd>Bots take any seats your friends leave empty.</dd></div>
+              <div><dt class="label">Rules</dt><dd>A Cantonese rules engine that checks itself by playing 300 bot-versus-bot games.</dd></div>
+              <div><dt class="label">Server</dt><dd>One stateful Node process pushing every move over WebSocket, deployable to Render, Fly.io or Cloud Run.</dd></div>
             </dl>
+      </div>
+    </article>
+    <article class="ch ch-chibi" aria-labelledby="cur-title">
+      <div class="wrap">
+        <header class="ch-head">
+          <div class="proj-top"><svg class="proj-icon icon-chibi" viewBox="0 0 80 80" aria-hidden="true"><path class="pet-fill" d="M40 14c17 0 28 13 28 30 0 15-11 26-28 26S12 59 12 44c0-17 11-30 28-30z"/><path class="pet-fill" d="M22 22l-6-12 13 6zM58 22l6-12-13 6z"/><ellipse cx="31" cy="42" rx="3.4" ry="4.6"/><ellipse cx="49" cy="42" rx="3.4" ry="4.6"/></svg><div><span class="label">Windows · PowerShell · C#</span></div></div>
+          <h3 id="cur-title">Chibi <small>Desktop companion</small></h3>
+          <div class="ch-intro">
+            <p>A small character that lives on the Windows desktop and follows the mouse around. It slashes while you type, sends a ripple out when you click, and curls up to sleep when the computer goes quiet. It ships with a cursor set I drew to match.</p>
             <div class="proj-links"><span class="private">Private project</span></div>
           </div>
-          <div class="demo">
-            <div class="stage pet-stage" id="pet-stage">
+        </header>
+        <div class="show">
+          <div class="stage pet-stage" id="pet-stage">
               <div class="pet" id="pet" aria-hidden="true">
                 <svg class="pet-body" viewBox="0 0 80 80" width="80" height="80">
                   <ellipse class="pet-shadow" cx="40" cy="74" rx="20" ry="4"/>
@@ -1701,14 +1769,21 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
               </div>
               <p class="label pet-state" id="pet-state" aria-live="polite">Awake</p>
             </div>
+          <div class="pet-side">
             <div class="field pet-field"><label class="label" for="pet-type">Type here to make it angry</label><input class="kira-input" id="pet-type" type="text" autocomplete="off" spellcheck="false" placeholder="Type fast for a combo"></div>
             <button class="pet-share" id="pet-share" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="txt">Pretend to share my screen</span></button>
-            <p class="demo-note">Move, click and type inside the box, then leave it alone for a few seconds. The real companion is drawn by another artist, so a stand-in I drew acts it out here.</p>
             <figure class="cursor-strip"><img src="/assets/img/cursors.webp" alt="The nine cursors of the matching set, shown on a white and a dark background" width="1584" height="352" loading="lazy"><figcaption class="label">The matching cursor set</figcaption></figure>
           </div>
-        </article>
+        </div>
+        <p class="demo-note">Move, click and type inside the box, then leave it alone for a few seconds. The real companion is drawn by another artist, so a stand-in I drew acts it out here.</p>
+        <dl class="facts">
+              <div><dt class="label">Reacts</dt><dd>Slashes while you type, ripples on click, and after a long typing combo, swords fall from the sky. It only notices that a key was pressed, never which key.</dd></div>
+              <div><dt class="label">Sleeps</dt><dd>Dozes off after a set number of idle seconds and wakes the moment you move.</dd></div>
+              <div><dt class="label">Discreet</dt><dd>Gets out of the way by itself: it hides when a video or game goes fullscreen, and when you take a screenshot, record or share your screen, so it never turns up in a meeting or a capture. It can also hide while the PC is busy loading. Each rule is a checkbox in settings.</dd></div>
+              <div><dt class="label">Light</dt><dd>Keeps clear of the cursor and taskbar, and uses about 30 MB of memory.</dd></div>
+            </dl>
       </div>
-    </div>
+    </article>
   </section>
 </div>
 
