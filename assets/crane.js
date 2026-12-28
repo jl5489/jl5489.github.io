@@ -148,12 +148,12 @@ void main(){vec3 n=normalize(nn),v=normalize(eye-wp);float sd=dot(n,v)<0.?-1.:1.
  float hi=d.x+d.y+d.z-lo-max(d.x,max(d.y,d.z)),ridge=hi-lo;
  // light: paper body, then the stone on top of it
  float k=max(dot(N,L),0.);vec3 V=v,R=reflect(-V,N);float fr=.10+.90*pow(1.-max(dot(N,V),0.),4.);
- // two-colour paper: one face light blue, the other gold. Reflections only change how bright a facet is, never its colour
- bool blue=sd<0.;vec3 lowC=blue?vec3(.075,.190,.255):vec3(.185,.075,.012),midC=blue?vec3(.21,.50,.66):vec3(.66,.325,.062),topC=blue?vec3(.62,.96,1.10):vec3(1.25,.90,.42);
+ // gold on both sides: the light only moves a facet between deep amber, gold and pale gold, so nothing changes colour as it turns
+ const vec3 lowC=vec3(.085,.034,.010),midC=vec3(.50,.245,.075),topC=vec3(1.20,.83,.48);
  vec3 T0=refract(-V,N,.62);T0=reflect(T0,normalize(-N+.55*(vec3(hs(h*7.),hs(h*13.),hs(h*29.))-.5)));
  vec3 fire=vec3(room(normalize(T0+N*.05)).r,room(T0).g,room(normalize(T0-N*.05)).b);
  const vec3 Y=vec3(.3,.5,.2);float g=(.04+.96*k*k*k)*.40+dot(room(R),Y)*(.26+fr*.6)+dot(fire*fire,Y)*.10+(h-.5)*.16;
- vec3 st=mix(mix(lowC,midC,smoothstep(.06,.40,g)),topC,smoothstep(.40,.95,g)*.9);vec3 R2=reflect(-V,normalize(N+.10*(vec3(hs(h*3.),hs(h*5.),hs(h*11.))-.5)));st+=topC*(box(R2,vec3(-.45,.75,.55),.965,.99)+box(R2,vec3(.7,.5,.6),.97,.992));
+ vec3 st=mix(mix(lowC,midC,smoothstep(.08,.46,g)),topC,smoothstep(.44,1.0,g)*.9);vec3 R2=reflect(-V,normalize(N+.10*(vec3(hs(h*3.),hs(h*5.),hs(h*11.))-.5)));st+=topC*(box(R2,vec3(-.45,.75,.55),.965,.99)+box(R2,vec3(.7,.5,.6),.97,.992));
  // folds: bright ridge, shadow just inside it, fine lines where the facets meet
  float rid=crease(lo,.0045),sha=exp(-lo*lo*1400.)*(1.-rid),fine=crease(ridge,.002)*smoothstep(.02,.06,lo),up=(1.-smoothstep(0.,aw*1.3,abs(pf-.5)))*on,dn=(1.-smoothstep(0.,aw*1.5,min(pf,1.-pf)))*on;
  st*=1.-.50*sha;st*=1.-.58*dn;st+=topC*(up*.30*(.2+.8*k)+rid*.55*(.25+.9*k)+fine*.06);
