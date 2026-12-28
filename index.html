@@ -1123,6 +1123,7 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .ship-still { position: absolute; z-index: 0; left: 62%; top: 45%; width: min(46%, 40rem); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
   filter: drop-shadow(0 0.7rem 1.1rem rgb(190 110 110 / 0.28)); transition: opacity 0.6s ease; }
 .holo.is-3d .ship-still { opacity: 0; }
+.holo:not(.is-3d) .holo-3d { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .ship-still { transition: none; } }
 .holo.is-3d .stk:focus-visible { width: auto; height: auto; margin: 0; padding: 0.45em 0.8em 0.4em; clip-path: none; overflow: visible; left: 1rem; top: 6.4rem; transform: none; }
 .stk { text-decoration: none; }
@@ -1159,6 +1160,8 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 /* Certificates: verification link */
 .cert-verify { font-size: 0.85rem; letter-spacing: 0.04em; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cert-verify:hover { text-decoration-thickness: 2px; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
 
 /* Apps: five chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
 .ch { position: relative; isolation: isolate; overflow: clip; background: var(--ch-bg); color: var(--ink-2); padding-block: clamp(5rem, 10vw, 9rem); }
@@ -1201,15 +1204,19 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 /* LINEA: the same frame as pencil and as colour. The colour sits on a canvas that is painted in along the pointer. */
 .ch-linea .show { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .ch .linea-stage { position: relative; aspect-ratio: 16 / 9; min-height: 0; padding: 0; border: 0; border-radius: 18px; overflow: clip; background: oklch(93% 0.02 85); touch-action: pan-y; cursor: crosshair; }
-.linea-stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.linea-stage img { object-fit: cover; object-position: var(--lx, 100%) 50%; }
+.linea-frame, .linea-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.linea-frame img { object-fit: cover; object-position: var(--lx, 100%) 50%; }
+.linea-frame .full { clip-path: circle(0); }
+/* The new map fades in on top while the old one stays put underneath, so the stage never blinks */
+.linea-frame { opacity: 0; visibility: hidden; transition: opacity 0s 0.32s, visibility 0s 0.32s; }
+.linea-frame.on { z-index: 1; opacity: 1; visibility: visible; transition: opacity 0.32s ease; }
 .linea-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
 .linea-maps { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .linea-bar button { font: 500 var(--text-small) / 1 var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); padding: 0.85rem 1.15rem; cursor: pointer; }
 .linea-bar button:hover { border-color: var(--ink); }
 .linea-maps button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: oklch(96% 0.02 85); }
 .linea-meter { flex: 1 1 12rem; display: flex; align-items: center; gap: var(--space-sm); }
-.linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; }
+.linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; transition: background-size 0.25s ease-out; }
 .linea-meter span { min-width: 7.5em; font-variant-numeric: tabular-nums; }
 .icon-linea { background: oklch(96% 0.02 85); }
 
@@ -1737,8 +1744,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
         </header>
         <div class="show">
           <div class="stage linea-stage" id="linea-stage">
-              <img id="linea-line" src="/assets/img/linea-town-line.webp" alt="LINEA: a red car on a pencil-drawn street of old shophouses in Johor Bahru" width="1600" height="900" loading="lazy" draggable="false">
-              <canvas id="linea-paint" aria-hidden="true"></canvas>
+              <div class="linea-frame on" data-map="town"><img src="/assets/img/linea-town-line.webp" alt="LINEA: a red car on a pencil-drawn street of old shophouses in Johor Bahru" width="1600" height="900" loading="lazy" decoding="async" draggable="false"></div>
             </div>
           <div class="linea-bar">
             <div class="linea-maps" id="linea-maps" role="group" aria-label="Map">
@@ -2496,7 +2502,12 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
     else if (!first) window.scrollTo(0, 0);
     first = false;
   }
-  window.addEventListener('hashchange', show);
+  /* A short cross-fade between pages, where the browser can do it */
+  window.addEventListener('hashchange', function () {
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+    var t = document.startViewTransition(show);
+    [t.ready, t.finished, t.updateCallbackDone].forEach(function (q) { q.catch(function () {}); });
+  });
   show();
   Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function (a) {
     a.addEventListener('click', function (e) {
@@ -2632,97 +2643,126 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
-/* LINEA: paint the colour frame over the pencil frame along the pointer, like driving through it in the game. */
+/* LINEA: paint the colour frame over the pencil frame along the pointer, like driving through it in the game.
+   Each map keeps its own layers, loaded and decoded before it is shown, and each stroke draws only the patch under the brush. */
 (function () {
   var stage = document.getElementById('linea-stage'); if (!stage) return;
-  var cv = document.getElementById('linea-paint'), line = document.getElementById('linea-line'), c = cv.getContext('2d');
   var maps = document.getElementById('linea-maps'), meter = document.getElementById('linea-meter'), pct = document.getElementById('linea-pct'), fill = document.getElementById('linea-fill');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MAPS = {
-    town: { x: 1, alt: 'LINEA: a red car on a pencil-drawn street of old shophouses in Johor Bahru' },
+    town: { x: 1 },
     strait: { x: 1, alt: 'LINEA: a red car on a pencil-drawn coast road beside the Johor Strait' },
     neon: { x: 0, alt: 'LINEA: a red car in a night city drawn in white pencil on black' }
   };
-  var GX = 32, GY = 18, W = 0, H = 0, now = 'town', col = null, cells, done = 0, full = false, last = null, raf = 0, shown = -1, hinted = false;
-  var mask = document.createElement('canvas'), k = mask.getContext('2d');
+  var GX = 32, GY = 18, W = 0, H = 0, want = 'town', cur = null, last = null, anim = 0, shown = -1;
   /* A brush with a ragged edge, so the paint does not look like a torch beam */
   var brush = document.createElement('canvas'); brush.width = brush.height = 128;
   (function () { var b = brush.getContext('2d'); for (var i = 0; i < 46; i++) { var a = i * 2.4, d = 44 * Math.sqrt(i / 46), q = 9 + (i * 7 % 11); b.beginPath(); b.arc(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, q, 0, 7); b.fill(); } })();
+  var stamp = document.createElement('canvas'), k = stamp.getContext('2d');
 
-  function art(name) { return '/assets/img/linea-' + name + '-col.webp'; }
-  function load(name) { if (MAPS[name].img) return MAPS[name].img; var i = MAPS[name].img = new Image(); i.onload = draw; i.src = art(name); return i; }
-  function draw() {
-    if (raf) return;
-    raf = requestAnimationFrame(function () {
-      raf = 0; if (!W) return;
-      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
-      if (!col || !col.complete || !col.naturalWidth) return;
-      if (!full) { c.drawImage(mask, 0, 0); c.globalCompositeOperation = 'source-in'; }
-      var s = Math.max(W / 1600, H / 900), w = 1600 * s, h = 900 * s;
-      c.drawImage(col, (W - w) * MAPS[now].x, (H - h) / 2, w, h);
+  function decoded(img) { return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }
+  function get(name) {
+    var f = MAPS[name]; if (f.ready) return f;
+    f.el = stage.querySelector('[data-map="' + name + '"]');
+    if (!f.el) {
+      f.el = document.createElement('div'); f.el.className = 'linea-frame'; f.el.dataset.map = name;
+      var l = new Image(1600, 900); l.alt = f.alt; l.draggable = false; l.src = '/assets/img/linea-' + name + '-line.webp'; f.el.appendChild(l);
+      stage.appendChild(f.el);
+    }
+    f.el.style.setProperty('--lx', f.x * 100 + '%');
+    f.line = f.el.firstElementChild; f.line.loading = 'eager';
+    f.cv = document.createElement('canvas'); f.cv.setAttribute('aria-hidden', 'true'); f.c = f.cv.getContext('2d');
+    f.full = new Image(1600, 900); f.full.className = 'full'; f.full.alt = ''; f.full.draggable = false; f.full.src = '/assets/img/linea-' + name + '-col.webp';
+    f.el.appendChild(f.cv); f.el.appendChild(f.full);
+    f.cells = new Uint8Array(GX * GY); f.done = 0; f.whole = false; f.hinted = false; f.src = f.full;
+    f.ready = Promise.all([decoded(f.line), decoded(f.full)]).then(function () {
+      return window.createImageBitmap ? createImageBitmap(f.full).then(function (b) { f.src = b; }, function () {}) : 0;
     });
-    var p = full ? 100 : Math.round(done / (GX * GY) * 100);
+    fit(f);
+    return f;
+  }
+  function meterTo() {
+    var p = cur.whole ? 100 : Math.round(cur.done / (GX * GY) * 100);
+    fill.textContent = cur.whole ? 'Start over' : 'Colour it all';
     if (p !== shown) { shown = p; meter.style.setProperty('--p', p + '%'); pct.textContent = p + '% coloured'; }
   }
-  function clear() { cells = new Uint8Array(GX * GY); done = 0; full = false; last = null; cancelAnimationFrame(anim); k.clearRect(0, 0, W, H); fill.textContent = 'Colour it all'; draw(); }
-  function dab(x, y, r) {
-    k.save(); k.translate(x, y); k.rotate(x * 0.05 + y * 0.03); k.drawImage(brush, -r * 1.2, -r * 1.2, r * 2.4, r * 2.4); k.restore();
-    for (var j = 0; j < GY; j++) for (var i = 0; i < GX; i++) { var n = j * GX + i; if (!cells[n] && Math.hypot((i + 0.5) * W / GX - x, (j + 0.5) * H / GY - y) < r) { cells[n] = 1; done++; } }
+  function dab(f, x, y, r) {
+    var D = Math.ceil(r * 2.4), s = Math.max(W / 1600, H / 900), ox = (W - 1600 * s) * f.x, oy = (H - 900 * s) / 2, X = Math.round(x - D / 2), Y = Math.round(y - D / 2);
+    if (stamp.width !== D) stamp.width = stamp.height = D;
+    k.globalCompositeOperation = 'copy'; k.setTransform(1, 0, 0, 1, 0, 0); k.translate(D / 2, D / 2); k.rotate(x * 0.05 + y * 0.03); k.drawImage(brush, -D / 2, -D / 2, D, D);
+    k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-in'; k.drawImage(f.src, ox - X, oy - Y, 1600 * s, 900 * s);
+    f.c.drawImage(stamp, X, Y);
+    for (var j = 0; j < GY; j++) for (var i = 0; i < GX; i++) { var n = j * GX + i; if (!f.cells[n] && Math.hypot((i + 0.5) * W / GX - x, (j + 0.5) * H / GY - y) < r) { f.cells[n] = 1; f.done++; } }
   }
   function to(x, y) {
-    var r = Math.max(W * 0.075, H * 0.12), a = last || [x, y], d = Math.hypot(x - a[0], y - a[1]), m = Math.max(1, Math.ceil(d / (r * 0.3)));
-    for (var i = 1; i <= m; i++) dab(a[0] + (x - a[0]) * i / m, a[1] + (y - a[1]) * i / m, r);
+    var r = Math.max(W * 0.075, H * 0.12), a = last || [x, y], d = Math.hypot(x - a[0], y - a[1]), m = Math.max(1, Math.ceil(d / (r * 0.35)));
+    for (var i = 1; i <= m; i++) dab(cur, a[0] + (x - a[0]) * i / m, a[1] + (y - a[1]) * i / m, r);
     last = [x, y];
-    if (done > GX * GY * 0.72) flood(x, y); else draw();
+    if (cur.done > GX * GY * 0.72) flood(x, y); else meterTo();
   }
-  var anim = 0;
-  function finish() { full = true; fill.textContent = 'Start over'; draw(); }
   function flood(x, y) {
-    if (full) return;
-    cancelAnimationFrame(anim); col = load(now);
-    if (still) return finish();
-    var t0 = 0, R = Math.hypot(W, H);
-    fill.textContent = 'Start over';
-    (function step(t) { if (t) { t0 = t0 || t; var u = Math.min(1, (t - t0) / 900); if (u === 1) return finish(); dab(x, y, Math.max(4, R * u * u)); draw(); } anim = requestAnimationFrame(step); })();
+    if (cur.whole) return;
+    cancelAnimationFrame(anim); cur.whole = true; cur.full.style.clipPath = 'none'; meterTo();
+    var z = stage.clientWidth / W, at = 'px at ' + x * z + 'px ' + y * z + 'px)';
+    if (!still && cur.full.animate) cur.wave = cur.full.animate([{ clipPath: 'circle(0' + at }, { clipPath: 'circle(' + Math.hypot(W, H) * z + at }], { duration: 900, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' });
+  }
+  function clear() {
+    if (cur.wave) cur.wave.cancel();
+    cur.full.style.clipPath = ''; cur.c.clearRect(0, 0, W, H); cur.cells.fill(0); cur.done = 0; cur.whole = false; last = null; meterTo();
   }
   function hint() {
-    if (hinted || !W || !line.complete) return; hinted = true;
+    if (!cur || cur.hinted || !W) return; cur.hinted = true;
     if (still) { last = [W * 0.3, H * 0.6]; to(W * 0.62, H * 0.45); last = null; return; }
-    var t0 = 0;
-    (function step(t) {
-      if (t) { t0 = t0 || t; var u = Math.min(1, (t - t0) / 1300), e = u * u * (3 - 2 * u); to(W * (0.1 + 0.55 * e), H * (0.8 - 0.42 * e)); if (u === 1) { last = null; return; } }
-      anim = requestAnimationFrame(step);
-    })();
+    var t0 = 0; last = null; cancelAnimationFrame(anim);
+    anim = requestAnimationFrame(function step(t) {
+      t0 = t0 || t; var u = Math.min(1, (t - t0) / 1300), e = u * u * (3 - 2 * u);
+      to(W * (0.1 + 0.55 * e), H * (0.8 - 0.42 * e));
+      if (u === 1) last = null; else anim = requestAnimationFrame(step);
+    });
+  }
+  function show(name) {
+    want = name; var f = get(name);
+    return f.ready.then(function () {
+      if (want !== name || cur === f) return;
+      cancelAnimationFrame(anim); last = null;
+      if (cur) cur.el.classList.remove('on');
+      cur = f; f.el.classList.add('on'); meterTo();
+    });
+  }
+  function fit(f) {
+    if (!W || !f.cv || (f.cv.width === W && f.cv.height === H)) return;
+    var keep = null; if (f.done) { keep = document.createElement('canvas'); keep.width = f.cv.width; keep.height = f.cv.height; keep.getContext('2d').drawImage(f.cv, 0, 0); }
+    f.cv.width = W; f.cv.height = H; if (keep) f.c.drawImage(keep, 0, 0, W, H);
   }
   function size() {
-    var w = Math.round(stage.clientWidth * Math.min(window.devicePixelRatio || 1, 2)), h = Math.round(w * stage.clientHeight / stage.clientWidth);
+    var w = Math.min(1600, Math.round(stage.clientWidth * Math.min(window.devicePixelRatio || 1, 2))), h = Math.round(w * stage.clientHeight / stage.clientWidth);
     if (!w || !h || (w === W && h === H)) return;
-    var keep = document.createElement('canvas'); keep.width = W || 1; keep.height = H || 1; if (W) keep.getContext('2d').drawImage(mask, 0, 0);
-    var had = W; W = cv.width = mask.width = w; H = cv.height = mask.height = h;
-    if (had) k.drawImage(keep, 0, 0, W, H);
-    draw();
+    W = w; H = h; last = null; for (var n in MAPS) fit(MAPS[n]);
   }
-  cells = new Uint8Array(GX * GY);
   new ResizeObserver(size).observe(stage); size();
   stage.addEventListener('pointermove', function (e) {
-    if (full) return;
-    cancelAnimationFrame(anim); hinted = true;
+    if (!cur || cur.whole) return;
+    if (!cur.hinted || anim) { cancelAnimationFrame(anim); anim = 0; cur.hinted = true; if (!stage.painting) last = null; }
+    stage.painting = true;
     /* offsetX is measured before the scroll tilt is applied, so the paint stays under the pointer */
     to(e.offsetX * W / stage.clientWidth, e.offsetY * H / stage.clientHeight);
   });
   stage.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') last = null; });
-  stage.addEventListener('pointerleave', function () { last = null; });
-  fill.addEventListener('click', function () { hinted = true; if (fill.textContent === 'Start over') clear(); else flood(W * (MAPS[now].x ? 0.75 : 0.2), H * 0.55); });
+  stage.addEventListener('pointerleave', function () { last = null; stage.painting = false; });
+  fill.addEventListener('click', function () { if (!cur) return; cur.hinted = true; if (cur.whole) clear(); else flood(W * (cur.x ? 0.75 : 0.2), H * 0.55); });
   maps.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || b.dataset.map === now) return;
-    now = b.dataset.map;
+    var b = e.target.closest('button'); if (!b || b.dataset.map === want) return;
     Array.prototype.forEach.call(maps.children, function (q) { q.setAttribute('aria-pressed', String(q === b)); });
-    line.src = art(now).replace('-col', '-line'); line.alt = MAPS[now].alt; line.style.setProperty('--lx', MAPS[now].x * 100 + '%');
-    col = load(now); clear(); hinted = false; if (line.complete) hint(); else line.addEventListener('load', hint, { once: true });
+    show(b.dataset.map).then(function () { if (cur === MAPS[b.dataset.map]) setTimeout(hint, still ? 0 : 340); });
   });
-  /* The colour frame loads when the chapter is near; the first strokes paint themselves once it is well in view */
-  new IntersectionObserver(function (en, o) { if (en[en.length - 1].isIntersecting) { o.disconnect(); col = load('town'); } }, { rootMargin: '600px' }).observe(stage);
-  new IntersectionObserver(function (en, o) { if (en[en.length - 1].isIntersecting) { o.disconnect(); if (line.complete) hint(); else line.addEventListener('load', hint, { once: true }); } }, { threshold: 0.7 }).observe(stage);
+  /* The first map loads when the chapter is near, then the other two, one after another, so switching never waits */
+  new IntersectionObserver(function (en, o) {
+    if (!en[en.length - 1].isIntersecting) return;
+    o.disconnect();
+    var next = show('town');
+    if (!(navigator.connection && navigator.connection.saveData)) next.then(function () { return get('strait').ready; }).then(function () { return get('neon').ready; });
+    new IntersectionObserver(function (en, o) { if (en[en.length - 1].isIntersecting) { o.disconnect(); next.then(hint); } }, { threshold: 0.7 }).observe(stage);
+  }, { rootMargin: '600px' }).observe(stage);
 })();
 </script>
 <script>
@@ -2812,16 +2852,25 @@ const ICON_KIRA = '/assets/img/kira-icon-3d.jpg';
 /* Apps header: a puffy, pearly "Ship It!" that tilts toward the pointer. Font: Fredoka Bold (SIL OFL 1.1), only the glyphs used. */
 const FONT = {"glyphs":{" ":{"ha":235,"x_min":0,"x_max":235,"o":""},"!":{"ha":248,"x_min":0,"x_max":248,"o":"m 124 236 q 60 248 79 236 q 37 278 41 260 q 33 317 33 297 l 33 612 q 37 651 33 632 q 60 682 41 670 q 125 695 79 695 q 190 682 171 695 q 212 650 208 670 q 216 611 216 631 l 216 316 q 212 278 216 296 q 189 248 208 259 q 124 236 170 236 m 124 -10 q 47 12 66 -10 q 28 87 28 35 q 32 131 28 109 q 57 168 37 153 q 125 182 77 182 q 202 160 184 182 q 220 85 220 138 q 216 41 220 63 q 192 4 212 19 q 124 -10 172 -10"},"I":{"ha":239,"x_min":0,"x_max":239,"o":"m 119 -9 q 55 4 74 -9 q 32 40 36 18 q 28 83 28 61 l 28 600 q 32 643 28 622 q 55 678 36 664 q 120 691 74 691 q 184 678 166 691 q 207 643 203 664 q 211 599 211 622 l 211 82 q 207 39 211 60 q 184 4 203 18 q 119 -9 165 -9"},"S":{"ha":542,"x_min":0,"x_max":542,"o":"m 271 -19 q 168 -4 210 -19 q 98 32 125 11 q 57 69 71 52 q 40 90 43 86 q 16 135 20 115 q 22 175 11 155 q 57 219 32 195 q 102 244 80 241 q 146 234 124 246 q 187 199 167 222 q 228 162 211 172 q 267 153 245 153 q 311 160 294 153 q 336 180 328 166 q 344 214 344 193 q 327 240 344 231 q 282 257 310 250 q 221 272 255 264 q 154 295 187 281 q 115 315 134 303 q 80 342 96 327 q 51 380 63 358 q 32 428 39 401 q 26 489 26 455 q 56 598 26 550 q 140 674 87 646 q 262 702 194 702 q 346 694 311 702 q 404 675 381 686 q 438 654 426 664 q 453 642 450 645 q 489 590 486 612 q 465 529 492 569 q 406 480 435 486 q 339 499 377 475 q 323 512 331 505 q 302 526 315 520 q 261 531 288 531 q 241 528 251 531 q 224 518 231 524 q 212 505 217 513 q 208 488 208 497 q 224 456 208 467 q 266 438 240 444 q 325 426 293 432 q 390 410 357 420 q 442 387 417 401 q 486 351 467 373 q 516 296 505 329 q 528 217 528 264 q 503 106 528 152 q 438 34 478 61 q 354 -6 399 6 q 271 -19 310 -19"},"h":{"ha":563,"x_min":0,"x_max":563,"o":"m 118 -9 q 54 4 73 -9 q 32 39 35 18 q 28 82 28 60 l 28 638 q 32 682 28 661 q 55 715 36 702 q 119 728 74 728 q 182 714 164 728 q 205 680 201 701 q 209 637 209 660 l 209 455 q 250 484 224 469 q 309 498 275 498 q 424 464 373 498 q 505 374 475 431 q 535 245 535 317 l 535 81 q 531 38 535 59 q 508 4 527 18 q 444 -9 490 -9 q 380 4 400 -9 q 357 38 361 17 q 353 83 353 59 l 353 246 q 345 284 353 268 q 322 308 337 299 q 286 317 307 317 q 236 300 259 317 q 209 261 213 283 l 209 81 q 205 38 209 59 q 182 4 201 17 q 118 -9 164 -9"},"i":{"ha":251,"x_min":0,"x_max":251,"o":"m 125 -9 q 61 4 80 -9 q 38 39 42 18 q 35 82 35 60 l 35 408 q 39 450 35 430 q 62 484 43 471 q 126 498 81 498 q 190 484 171 498 q 212 450 208 471 q 216 406 216 429 l 216 81 q 212 38 216 59 q 190 4 208 17 q 125 -9 171 -9 m 125 547 q 61 560 80 547 q 38 595 42 574 q 35 638 35 616 q 39 682 35 661 q 62 715 43 702 q 126 728 81 728 q 190 714 171 728 q 212 680 208 701 q 216 637 216 659 q 212 594 216 615 q 190 560 208 573 q 125 547 171 547"},"p":{"ha":541,"x_min":0,"x_max":541,"o":"m 300 3 q 215 23 251 3 q 156 78 179 43 q 122 156 133 112 q 112 249 111 200 q 124 342 113 297 q 159 422 136 387 q 217 478 182 457 q 300 498 252 498 q 386 477 344 498 q 460 420 427 456 q 512 340 493 385 q 531 247 531 295 q 512 152 531 197 q 460 74 493 108 q 386 22 428 41 q 300 3 345 3 m 115 -221 q 52 -208 71 -221 q 30 -175 33 -195 q 26 -133 26 -155 l 26 410 q 30 452 26 432 q 52 486 33 472 q 114 499 70 499 q 172 490 149 499 q 205 460 195 480 l 205 -132 q 202 -174 207 -154 q 179 -208 198 -195 q 115 -221 160 -221 m 276 173 q 312 183 296 173 q 339 210 329 193 q 349 245 349 226 q 340 282 349 265 q 314 308 330 298 q 277 317 297 317 q 240 307 257 317 q 214 281 224 297 q 205 245 205 265 q 215 210 205 226 q 241 183 225 193 q 276 173 257 173"},"t":{"ha":429,"x_min":0,"x_max":429,"o":"m 302 -9 q 210 3 249 -9 q 146 40 171 15 q 108 103 120 65 q 95 192 95 141 l 95 580 q 99 622 95 603 q 122 654 103 642 q 186 667 141 667 q 249 654 230 667 q 272 619 268 640 q 276 576 276 598 l 276 201 q 278 182 276 190 q 282 171 279 175 q 290 165 285 167 q 303 163 295 163 q 350 159 329 163 q 382 138 370 155 q 393 81 393 121 q 379 17 393 36 q 344 -6 365 -2 q 302 -9 323 -9 m 74 493 l 191 493 l 329 498 q 372 494 351 498 q 406 471 392 490 q 419 406 419 452 q 406 345 419 364 q 372 321 392 326 q 328 316 351 316 l 201 319 l 70 319 q 23 341 36 321 q 10 407 10 361 q 26 472 10 450 q 74 493 42 493"}},"familyName":"Fredoka","ascender":974,"descender":-236,"underlinePosition":-100,"underlineThickness":50,"boundingBox":{"yMin":-236,"xMin":0,"yMax":974,"xMax":1000},"resolution":1000,"original_font_information":{"copyright":"Copyright 2016 The Fredoka Project Authors. SIL Open Font License 1.1"},"cssFontWeight":"bold","cssFontStyle":"normal","lineHeight":1210};
 const cv = document.getElementById('holo-3d');
-// Built when the Apps page is first opened, so it never competes with the home page's animation.
-if (cv) { const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); try { init(); } catch (e) { cv.remove(); } }); first.observe(cv.parentElement); }
-function init() {
+// Built in short slices, with a pause between them, so opening the page never freezes; the flat word stands in until it is done.
+// It starts when the Apps page opens, or a moment earlier, when a visitor reaches for a link to it.
+let begun = false;
+const begin = () => { if (begun || !cv) return; begun = true; init().catch(() => cv.remove()); };
+const slice = () => new Promise(r => setTimeout(r, 0)).then(() => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 60); }));
+if (cv) {
+  const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); begin(); }); first.observe(cv.parentElement);
+  for (const a of document.querySelectorAll('a[href="#apps"]')) for (const e of ['pointerenter', 'touchstart', 'focus']) a.addEventListener(e, begin, { once: true, passive: true });
+}
+async function init() {
   const frame = cv.parentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene();
+  await slice();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  await slice();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
   camera.position.set(0, 0, 110);
   const font = new FontLoader().parse(FONT);
@@ -2832,7 +2881,7 @@ function init() {
   const mesh = new THREE.Group(), k = SIZE / FONT.resolution, gap = SIZE * 0.2;
   let x = 0;
   for (const ch of 'Ship It!') {
-    if (ch !== ' ') { const g = new THREE.ExtrudeGeometry(font.generateShapes(ch, SIZE), OPTS); g.translate(x, 0, 0); mesh.add(new THREE.Mesh(g, mat)); }
+    if (ch !== ' ') { const g = new THREE.ExtrudeGeometry(font.generateShapes(ch, SIZE), OPTS); g.translate(x, 0, 0); mesh.add(new THREE.Mesh(g, mat)); await slice(); }
     x += FONT.glyphs[ch].ha * k + (ch === ' ' ? 0 : gap);
   }
   const box = new THREE.Box3().setFromObject(mesh), mid = box.getCenter(new THREE.Vector3());
@@ -2843,8 +2892,11 @@ function init() {
   const rim = new THREE.DirectionalLight(0xffd6f0, 0.8); rim.position.set(-60, -20, 40); scene.add(rim);
   // ---- App icons that orbit the word. Box faces: +x, -x, +y, -y, +z (front), -z (back).
   const holo = document.getElementById('holo');
-  const loader = new THREE.TextureLoader();
-  function tex(src) { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+  const pics = [];
+  function tex(src) {
+    const img = new Image(), t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; img.src = src;
+    pics.push(img.decode().then(() => { t.needsUpdate = true; }, () => {})); return t;
+  }
   function tileTex() {
     const c = document.createElement('canvas'); c.width = 384; c.height = 512; const g = c.getContext('2d');
     g.fillStyle = '#f6efdc'; g.fillRect(0, 0, 384, 512);
@@ -2864,7 +2916,8 @@ function init() {
     m.userData = { id: a.id, phase: (i / APPS.length) * Math.PI * 2 + 0.6, hover: 0 };
     rig.add(m); return m;
   });
-  holo.classList.add('is-3d');
+  await slice();
+  await Promise.all([renderer.compileAsync(scene, camera), Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 4000))])]);
   const orbit = { rx: 30, ry: 8, rz: 16, k: 1, tilt: false };
   let hovered = null;
   function place(t) {
@@ -2923,6 +2976,11 @@ function init() {
     renderer.render(scene, camera);
     if (!still) raf = requestAnimationFrame(frameFn);
   }
+  // Upload the letters a few at a time before the first full frame.
+  for (const m of [...mesh.children, ...sats]) { m.visible = false; }
+  for (const m of [...mesh.children, ...sats]) { m.visible = true; renderer.render(scene, camera); m.visible = false; await slice(); }
+  for (const m of [...mesh.children, ...sats]) { m.visible = true; }
+  holo.classList.add('is-3d');
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
     if (visible && resize() && !raf) raf = requestAnimationFrame(frameFn);
