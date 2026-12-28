@@ -109,7 +109,7 @@ void main(){vec3 q,n=vec3(0.,1.,0.);float g=1.,fly=0.,k=live;
    float an=rn.x*6.2832+t*.55+k*k*7.5+y*2.4;float R=mix(1.2+rn.z*2.6,1.75+1.05*sin(y*3.14159)+(rn.z-.5)*.12,ord);
    vec3 o=vec3(cos(an)*R,(y-.5)*3.6+.2+sin(an*2.+t)*.12,sin(an)*R);
    fly=smoothstep(0.,.26,k)*(1.-smoothstep(.72,1.,k));q=mix(mix(a,b,h),o,fly);k=h;}
-  q=(G*vec4(q,1.)).xyz;n=normalize(mat3(G)*n);vec3 v=normalize(eye*vec3(1.,flip,1.)-q);float f=abs(dot(n,v));float shade=.50+.55*f+1.0*pow(1.-f,3.);g=mix(shade,c0.g<c0.r*.1?.16:.5,fly);}
+  q=(G*vec4(q,1.)).xyz;n=normalize(mat3(G)*n);vec3 v=normalize(eye*vec3(1.,flip,1.)-q);float f=abs(dot(n,v));float shade=.50+.55*f+1.0*pow(1.-f,3.);g=mix(shade,c0.g<c0.r*.1?.16:.5,fly);if(c0.g>c0.r*.1)g*=mix(1.,uk.w<0.?.012:.0,smoothstep(.5,.8,m)*(1.-fly));}
  float ip=clamp(intro*1.6-rn.y*.6,0.,1.),ie=1.-pow(1.-ip,3.);float r=1.-ie;vec3 dir=normalize(fract(rn.zxy*vec3(7.13,5.71,9.37))-.5);
  if(uk.z<.5){vec3 c=G[3].xyz;vec3 l=q-c;float an=r*r*2.6;l.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*l.xz;q=c+l*(1.+r*.5)+dir*r*(.6+3.2*rn.x);g*=ie;}
  vec3 dv=q-cut;float dd=length(dv);q+=dv/max(dd,.05)*.34*smoothstep(1.0,0.,dd)*rn.y;
@@ -123,10 +123,39 @@ const dust=new T.Points(g,dustMat);dust.frustumCulled=false;const SD=new T.Scene
 const pg=new T.BufferGeometry(),D=7,pa=[],pu=[];for(let i=0;i<NT;i++){const[a,b,c]=TRI[i].map(j=>UV[j]);const put=(x,y)=>{pa.push(i,x/D,y/D,0);const q=x/D,r=y/D;pu.push(a[0]*(1-q-r)+b[0]*q+c[0]*r,a[1]*(1-q-r)+b[1]*q+c[1]*r)};
  for(let y=0;y<D;y++)for(let x=0;x<D-y;x++){put(x,y);put(x+1,y);put(x,y+1);if(x+y<D-1){put(x+1,y);put(x+1,y+1);put(x,y+1)}}}
 pg.setAttribute('position',new T.BufferAttribute(new Float32Array(pa.length/4*3),3));pg.setAttribute('A',new T.BufferAttribute(new Float32Array(pa),4));pg.setAttribute('uv2d',new T.BufferAttribute(new Float32Array(pu),2));
+// Every triangle of the fold is cut like a stone: three facets that lean away from its edges. Each facet picks up its own piece of
+// the lights around it, the folds stay as sharp ridges with a shadow beside them, and pleats run out to the tips.
 const paper=new T.Mesh(pg,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthTest:true,depthWrite:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-vertexShader:`attribute vec4 A;attribute vec2 uv2d;uniform float flip;varying vec3 nn,wp;${POSE}void main(){vec3 n;vec3 q=(G*vec4(tri(A,uv2d,n),1.)).xyz;nn=mat3(G)*n;q.y=max(q.y,.01);wp=q;q.y*=flip;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
-fragmentShader:`uniform vec3 eye;uniform float intro,burst,m;varying vec3 nn,wp;void main(){vec3 n=normalize(nn),v=normalize(eye-wp);if(dot(n,v)<0.)n=-n;float k=max(dot(n,normalize(vec3(-.45,.75,.55))),0.),b=max(-n.y,0.),f=pow(1.-max(dot(n,v),0.),2.5);
- vec3 c=vec3(.200,.108,.048)*(.10+k*k*1.25)+vec3(.022,.032,.062)*(.45+.55*b)+vec3(.12,.056,.020)*f;c*=mix(.38,1.,smoothstep(.1,.45,m))*(1.+burst*1.5);float a=smoothstep(.45,1.,intro);gl_FragColor=vec4(c*a,mix(.80,.97,smoothstep(.5,.9,m))*a);}`}));
+vertexShader:`attribute vec4 A;attribute vec2 uv2d;uniform float flip;varying vec3 nn,wp;varying vec4 bc;varying vec2 sh;${POSE}void main(){vec3 n;vec3 q=(G*vec4(tri(A,uv2d,n),1.)).xyz;nn=mat3(G)*n;q.y=max(q.y,.01);wp=q;bc=A;sh=uv2d;q.y*=flip;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
+fragmentShader:`uniform vec3 eye;uniform float intro,burst,m;varying vec3 nn,wp;varying vec4 bc;varying vec2 sh;${POSE}
+float hs(float x){return fract(sin(x*91.17)*4375.85);}
+float box(vec3 r,vec3 d,float a,float b){return smoothstep(a,b,dot(r,normalize(d)));}
+vec3 room(vec3 r){vec3 c=mix(vec3(.018,.022,.045),vec3(.05,.075,.17),smoothstep(-.5,.9,r.y));
+ c+=vec3(1.7,1.12,.62)*box(r,vec3(-.6,.62,.5),.80,.88);c+=vec3(.42,.62,1.25)*box(r,vec3(.85,.25,.45),.82,.90);c+=vec3(1.5,1.4,1.3)*box(r,vec3(.1,.95,-.25),.90,.95);
+ c+=vec3(.75,.40,.18)*box(r,vec3(-.2,-.75,.6),.78,.92)*.7;c+=vec3(.30,.30,.62)*box(r,vec3(-.9,-.1,-.3),.8,.9);return c;}
+float crease(float d,float w){float a=fwidth(d);return 1.-smoothstep(w,w+a*1.3,abs(d));}
+void main(){vec3 n=normalize(nn),v=normalize(eye-wp);float sd=dot(n,v)<0.?-1.:1.;n*=sd;float cut=smoothstep(.30,.86,m);
+ vec3 L=normalize(vec3(-.45,.75,.55));float k0=max(dot(n,L),0.),f0=pow(1.-max(dot(n,v),0.),2.5);
+ vec3 soft=vec3(.200,.108,.048)*(.10+k0*k0*1.25)+vec3(.022,.032,.062)*(.45+.55*max(-n.y,0.))+vec3(.12,.056,.020)*f0;
+ int id=int(bc.x+.5);mat3 g3=mat3(G);vec3 a=g3*at(id*3),b=g3*at(id*3+1),c=g3*at(id*3+2);vec3 e0=c-b,e1=a-c,e2=b-a;float ar=length(cross(e2,-e1));
+ vec3 d=vec3(1.-bc.y-bc.z,bc.y,bc.z)*ar/max(vec3(length(e0),length(e1),length(e2)),1e-4);
+ float lo=min(d.x,min(d.y,d.z));vec3 e=lo==d.x?e0:lo==d.y?e1:e2;float fc=lo==d.x?0.:lo==d.y?1.:2.,h=hs(float(id)+fc*.37+1.);
+ vec3 inw=normalize(cross(n*sd,e)+1e-5);
+ // pleats that run from the middle of the sheet out to the tips: one fold up, one fold down
+ vec2 q=sh/vec2(1.6,2.15),qa=abs(q);float w=min(qa.x,qa.y)/max(max(qa.x,qa.y),.001)*3.,pf=fract(w),aw=fwidth(w);vec3 px=dFdx(wp),py=dFdy(wp),r1=cross(py,n),r2=cross(n,px);
+ vec3 gr=(dFdx(w)*r1+dFdy(w)*r2)*sign(dot(px,r1));gr/=max(length(gr),1e-9);float on=smoothstep(.55,.2,aw)*smoothstep(.10,.22,max(qa.x,qa.y));
+ vec3 N=normalize(n-inw*(.10+.16*h)+gr*(pf<.5?-1.:1.)*.34*on);
+ float hi=d.x+d.y+d.z-lo-max(d.x,max(d.y,d.z)),ridge=hi-lo;
+ // light: paper body, then the stone on top of it
+ float k=max(dot(N,L),0.);vec3 V=v,R=reflect(-V,N);float fr=.10+.90*pow(1.-max(dot(N,V),0.),4.);
+ vec3 body=mix(vec3(.50,.36,.23),vec3(.26,.30,.46),step(sd,0.)*.75)*(.03+.97*k*k*k)*.46+vec3(.020,.026,.052)*(.6+.4*N.y);
+ vec3 T0=refract(-V,N,.62);T0=reflect(T0,normalize(-N+.55*(vec3(hs(h*7.),hs(h*13.),hs(h*29.))-.5)));
+ vec3 fire=vec3(room(normalize(T0+N*.05)).r,room(T0).g,room(normalize(T0-N*.05)).b);
+ vec3 st=body+room(R)*(.16+fr*.6)+fire*fire*.10;st=st/(1.+dot(st,vec3(.3,.5,.2))*.9);vec3 R2=reflect(-V,normalize(N+.10*(vec3(hs(h*3.),hs(h*5.),hs(h*11.))-.5)));st+=vec3(1.5,1.35,1.2)*(box(R2,vec3(-.45,.75,.55),.965,.99)+box(R2,vec3(.7,.5,.6),.97,.992));
+ // folds: bright ridge, shadow just inside it, fine lines where the facets meet
+ float rid=crease(lo,.0045),sha=exp(-lo*lo*1400.)*(1.-rid),fine=crease(ridge,.002)*smoothstep(.02,.06,lo),up=(1.-smoothstep(0.,aw*1.3,abs(pf-.5)))*on,dn=(1.-smoothstep(0.,aw*1.5,min(pf,1.-pf)))*on;
+ st*=1.-.50*sha;st*=1.-.70*dn;st+=vec3(.40,.31,.23)*up*(.12+.8*k);st+=vec3(.50,.38,.26)*rid*(.22+.9*k)+vec3(.08,.08,.09)*fine*(.2+.8*k);
+ vec3 col=mix(soft,st,cut);col*=mix(.38,1.,smoothstep(.1,.45,m))*(1.+burst*.8);float al=smoothstep(.45,1.,intro);gl_FragColor=vec4(col*al,mix(.80,1.,smoothstep(.4,.8,m))*al);}`}));
 paper.frustumCulled=false;const SP=new T.Scene();SP.add(paper);
 const NRP=6,rip=Array.from({length:NRP},()=>new T.Vector4(0,0,-99,0));let ri=0;const ripple=(x,z,t,a)=>{rip[ri++%NRP].set(x,z,t,a)};
 const tri=new T.BufferGeometry();tri.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
@@ -222,7 +251,7 @@ function mess(m,t,home,homeQ){const H=towerH*(1-ss(.07,.36,m));
 const q0=new T.Quaternion,q1=new T.Quaternion,qa=new T.Quaternion,E3=new T.Euler,M4=new T.Matrix4;
 M4.makeBasis(new T.Vector3(dx,dy,0),new T.Vector3(0,0,1),new T.Vector3(dy,-dx,0));q0.setFromRotationMatrix(M4);
 const P=new T.Vector3,ONE=new T.Vector3(1,1,1),cur=K0.map(a=>[...a]);
-function flapWing(p,s,w,open,t,y0){if(abs(p[2])<.21)return p;const r=abs(p[2])-.2,a=lerp(-1.28,.16+.34*sin(w-r*.42),open),d=p[1]-y0,bow=open*.03*r*r*sin(w-1.3);p[2]=s*(.2+r*cos(a)-d*sin(a));p[1]=y0+r*sin(a)+d*cos(a)+bow;return p}
+function flapWing(p,s,w,open,t,y0){if(abs(p[2])<.21)return p;const r=abs(p[2])-.2,a=lerp(-1.28,.16+.34*sin(w-r*.16),open),d=p[1]-y0,bow=open*.008*r*r*sin(w-1.3);p[2]=s*(.2+r*cos(a)-d*sin(a));p[1]=y0+r*sin(a)+d*cos(a)+bow;return p}
 // Timing shared with the music: the lift is at 15.83 s, a beat is .4947 s. The flash as the wings open lands on the lift,
 // the wings are at the top of their stroke there, and every stroke after it takes six beats.
 const FOLD=.57,FLASH=.775,LIFT=15.83,DUR=LIFT/(FOLD+FLASH*(1-FOLD)),FLAP=TAU/(6*LIFT/32);
@@ -281,7 +310,7 @@ const figure=(to,flipY,gain)=>{U.flip.value=flipY;U.gain.value=gain*(small?1.35:
   if(!half&&lit&&U.live.value<.98){U.veil.value=lerp(.16,0,U.live.value);dustMat.depthFunc=T.GreaterDepth;R.render(SD,cam)}};
 function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1:min(1,intro+dt/2.6);DU.wakeUp.value=ss(0,1,intro);
   if(dir){m=clamp(m+dir*dt/(dir>0?DUR/show.rate:DUR*.55));if(dir>0&&!hit&&m>=FOLD+FLASH*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
-  if(dir>0)flapT=Math.PI/2+.8+(m*DUR-LIFT)*FLAP;
+  if(dir>0)flapT=Math.PI/2+.3+(m*DUR-LIFT)*FLAP;
   const f=clamp((m-FOLD)/(1-FOLD)),live=pose(f,now,dt);U.intro.value=ss(.35,.49,m);desk.visible=m<.6;if(desk.visible){Q.setFromEuler(E4.set(sin(now*.43)*.035,-.34+sin(now*.31)*.10,sin(now*.37)*.02));mess(m,now,H0.set(0,3+sin(now*.6)*.08,0),Q)}const beat=floor((flapT-1.2)/TAU);if(beat!==lastBeat){lastBeat=beat;if(live>.6)ripple(P.x,P.z,now,.8)}
   ctl.az+=(ctl.taz-ctl.az)*e;ctl.el+=(ctl.tel-ctl.el)*e;
   const pile=1-ss(.10,.50,m),s=ss(.12,.95,f),mid=sin(Math.PI*ss(.15,.8,f)),az=ctl.az+sin(now*.11)*.07+mid*.34+s*.06-pile*.35,el=.035+ctl.el+.09*s+mid*.05+pile*.13,Dn=lerp(lerp(lerp(13.4,16.2,pile),wide?15.5:13.4,s),10.8,mid*.8)*(wide?1:lerp(lerp(1.52,1.80,pile),2.0,s)),fol=(wide?.6:.85)*live,ty=lerp(lerp(2.75,2.15,pile),2.95,s);
