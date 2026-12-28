@@ -130,9 +130,9 @@ vertexShader:`attribute vec4 A;attribute vec2 uv2d;uniform float flip;varying ve
 fragmentShader:`uniform vec3 eye;uniform float intro,burst,m;varying vec3 nn,wp;varying vec4 bc;varying vec2 sh;${POSE}
 float hs(float x){return fract(sin(x*91.17)*4375.85);}
 float box(vec3 r,vec3 d,float a,float b){return smoothstep(a,b,dot(r,normalize(d)));}
-vec3 room(vec3 r){vec3 c=mix(vec3(.018,.022,.045),vec3(.05,.075,.17),smoothstep(-.5,.9,r.y));
- c+=vec3(1.7,1.12,.62)*box(r,vec3(-.6,.62,.5),.80,.88);c+=vec3(.42,.62,1.25)*box(r,vec3(.85,.25,.45),.82,.90);c+=vec3(1.5,1.4,1.3)*box(r,vec3(.1,.95,-.25),.90,.95);
- c+=vec3(.75,.40,.18)*box(r,vec3(-.2,-.75,.6),.78,.92)*.7;c+=vec3(.30,.30,.62)*box(r,vec3(-.9,-.1,-.3),.8,.9);return c;}
+vec3 room(vec3 r){vec3 c=mix(vec3(.30,.145,.045),vec3(.20,.36,.44),smoothstep(-.4,.5,r.y));
+ c+=vec3(1.7,.95,.38)*box(r,vec3(-.6,.62,.5),.80,.88);c+=vec3(.50,.92,1.12)*box(r,vec3(.85,.25,.45),.82,.90);c+=vec3(1.1,1.35,1.4)*box(r,vec3(.1,.95,-.25),.90,.95);
+ c+=vec3(.85,.50,.18)*box(r,vec3(-.2,-.75,.6),.78,.92)*.7;c+=vec3(.30,.52,.60)*box(r,vec3(-.9,-.1,-.3),.8,.9);return c;}
 float crease(float d,float w){float a=fwidth(d);return 1.-smoothstep(w,w+a*1.3,abs(d));}
 void main(){vec3 n=normalize(nn),v=normalize(eye-wp);float sd=dot(n,v)<0.?-1.:1.;n*=sd;float cut=smoothstep(.30,.86,m);
  vec3 L=normalize(vec3(-.45,.75,.55));float k0=max(dot(n,L),0.),f0=pow(1.-max(dot(n,v),0.),2.5);
@@ -148,13 +148,13 @@ void main(){vec3 n=normalize(nn),v=normalize(eye-wp);float sd=dot(n,v)<0.?-1.:1.
  float hi=d.x+d.y+d.z-lo-max(d.x,max(d.y,d.z)),ridge=hi-lo;
  // light: paper body, then the stone on top of it
  float k=max(dot(N,L),0.);vec3 V=v,R=reflect(-V,N);float fr=.10+.90*pow(1.-max(dot(N,V),0.),4.);
- vec3 body=mix(vec3(.50,.36,.23),vec3(.26,.30,.46),step(sd,0.)*.75)*(.03+.97*k*k*k)*.46+vec3(.020,.026,.052)*(.6+.4*N.y);
+ vec3 body=mix(vec3(.80,.38,.10),vec3(.30,.56,.68),step(sd,0.))*(.16+.84*k*k)*.42;
  vec3 T0=refract(-V,N,.62);T0=reflect(T0,normalize(-N+.55*(vec3(hs(h*7.),hs(h*13.),hs(h*29.))-.5)));
  vec3 fire=vec3(room(normalize(T0+N*.05)).r,room(T0).g,room(normalize(T0-N*.05)).b);
  vec3 st=body+room(R)*(.16+fr*.6)+fire*fire*.10;st=st/(1.+dot(st,vec3(.3,.5,.2))*.9);vec3 R2=reflect(-V,normalize(N+.10*(vec3(hs(h*3.),hs(h*5.),hs(h*11.))-.5)));st+=vec3(1.5,1.35,1.2)*(box(R2,vec3(-.45,.75,.55),.965,.99)+box(R2,vec3(.7,.5,.6),.97,.992));
  // folds: bright ridge, shadow just inside it, fine lines where the facets meet
  float rid=crease(lo,.0045),sha=exp(-lo*lo*1400.)*(1.-rid),fine=crease(ridge,.002)*smoothstep(.02,.06,lo),up=(1.-smoothstep(0.,aw*1.3,abs(pf-.5)))*on,dn=(1.-smoothstep(0.,aw*1.5,min(pf,1.-pf)))*on;
- st*=1.-.50*sha;st*=1.-.70*dn;st+=vec3(.40,.31,.23)*up*(.12+.8*k);st+=vec3(.50,.38,.26)*rid*(.22+.9*k)+vec3(.08,.08,.09)*fine*(.2+.8*k);
+ st*=1.-.50*sha;st*=1.-.70*dn;st+=vec3(.44,.32,.15)*up*(.12+.8*k);st+=vec3(.58,.39,.16)*rid*(.22+.9*k)+vec3(.09,.08,.06)*fine*(.2+.8*k);
  vec3 col=mix(soft,st,cut);col*=mix(.38,1.,smoothstep(.1,.45,m))*(1.+burst*.8);float al=smoothstep(.45,1.,intro);gl_FragColor=vec4(col*al,mix(.80,1.,smoothstep(.4,.8,m))*al);}`}));
 paper.frustumCulled=false;const SP=new T.Scene();SP.add(paper);
 const NRP=6,rip=Array.from({length:NRP},()=>new T.Vector4(0,0,-99,0));let ri=0;const ripple=(x,z,t,a)=>{rip[ri++%NRP].set(x,z,t,a)};
