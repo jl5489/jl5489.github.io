@@ -5,6 +5,9 @@
    The character 亮 on the seal is drawn from Ma Shan Zheng (SIL Open Font License 1.1). */
 import * as T from 'three';
 
+// What the scene is doing right now, for sound.js: progress, direction, how much it flies, where the crane is, wing beats.
+export const show={ready:false,m:0,dir:0,live:0,x:0,beat:0,on:null,drop:null};
+
 const canvas=document.getElementById('scene'),hero=canvas.parentElement,go=document.getElementById('fold');
 const TAU=Math.PI*2,{sin,cos,random:rnd,floor,abs,sqrt,pow,min,max,hypot,exp}=Math;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=min(screen.width,screen.height)<700,LIANG='M420 338Q446 342 486 341Q525 340 534 335Q545 328 556 323Q572 314 578 306Q583 299 581 287Q577 272 572 267Q562 254 557 176Q552 126 566 90Q579 54 606 39Q648 16 705 14Q762 13 785 34Q799 47 810 100Q813 116 820 116Q838 116 840 18L841 -45L829 -61Q816 -78 811 -78Q806 -78 806 -81Q806 -87 790 -93Q775 -99 753 -102Q700 -110 644 -100Q588 -89 561 -65Q552 -57 550 -57Q547 -57 530 -32Q514 -8 502 14Q483 48 478 69Q474 90 476 136Q480 229 489 286Q490 297 488 299Q487 301 475 303Q457 305 428 302Q400 298 392 291Q384 287 384 286Q384 284 389 279Q397 274 410 252Q423 231 423 224Q423 216 412 188Q402 160 402 153Q402 146 394 122Q387 98 383 90Q379 84 367 57Q355 32 324 -1Q293 -34 261 -55L213 -89Q182 -110 177 -93Q174 -88 184 -76Q193 -65 226 -33Q278 20 288 32Q297 44 299 46Q305 52 324 100Q336 136 340 153Q343 170 343 209Q343 262 348 264Q354 267 354 275Q355 283 352 289Q344 301 366 316Q387 332 420 338ZM357 603Q388 614 442 616Q496 619 500 622Q504 626 510 624Q517 621 541 615Q567 609 573 602Q579 596 579 576Q581 553 575 548Q569 544 555 526Q545 514 543 508Q541 501 542 487Q543 447 522 439Q514 437 489 441Q459 448 420 440Q380 432 375 419Q372 410 425 416Q432 417 438 418Q457 421 522 422Q588 423 627 420Q696 416 751 405Q770 400 776 400Q783 400 790 405Q798 410 802 410Q805 409 814 403Q826 394 846 384Q875 371 882 358Q889 345 881 322Q872 296 852 289Q831 282 804 297Q790 304 770 308Q751 311 748 305Q746 302 734 302Q723 302 722 299Q721 297 706 286Q691 275 679 269Q675 265 675 268Q675 272 691 290Q719 321 719 342Q719 355 689 359Q672 363 658 368Q615 385 508 381Q451 379 446 376Q442 373 417 372Q304 365 248 331Q232 322 227 316Q222 309 217 288Q207 250 214 216Q218 203 217 198Q216 193 205 178Q191 160 180 154Q168 147 153 150Q136 152 128 167Q120 182 118 221L115 263L130 282Q146 299 156 319Q165 337 180 354Q194 370 199 368Q205 366 251 382Q297 398 318 402Q340 406 343 409Q346 412 338 456Q330 500 322 524Q315 548 319 570L325 592ZM475 540 477 576H447Q412 578 386 571Q360 564 356 552Q354 546 361 515L369 484L389 488Q410 493 440 497Q471 501 472 502Q474 504 475 540ZM375 807Q384 814 422 813Q447 812 455 810Q463 807 473 799Q484 789 490 766Q496 744 491 732Q487 721 487 718Q487 715 572 715Q633 716 646 715Q659 714 664 708Q671 699 673 686Q675 672 670 663Q663 650 656 648Q649 646 635 653Q616 661 602 665Q576 674 478 668Q381 662 360 651Q352 647 333 642Q316 638 305 632Q294 625 294 620Q294 615 289 614Q284 613 276 616Q267 618 260 622Q240 634 250 640Q254 642 254 650Q254 673 361 692L402 700L400 714Q398 728 394 732Q390 735 390 744Q390 753 379 776L366 800Z';
@@ -247,6 +250,9 @@ const busy=()=>dir!==0;
 function label(){go.textContent=(dir?dir<0:m<.5)?'Automate it':'Start over';go.setAttribute('aria-disabled',busy())}
 function flip(){if(busy())return;if(still){m=m<.5?1:0;label();for(let i=0;i<60;i++)paint(.05,true);paint(0);return}dir=m<.5?1:-1;hit=0;label();ripple(0,0,t(),.7)}
 go.onclick=flip;
+// The story starts by itself on the visitor's first press or scroll on the home page. Links keep their own job.
+const FIRST=['pointerdown','wheel','scroll'],begin=e=>{if(!seen||!hero.clientHeight||e.type==='scroll'&&scrollY<4||e.target.closest?.('a'))return;for(const k of FIRST)removeEventListener(k,begin);if(m===0&&!dir)flip()};
+if(!still)for(const k of FIRST)addEventListener(k,begin,{passive:true});
 
 const ctl={az:0,el:0,taz:0,tel:0},mouse={x:0,y:0,on:false},ptr=new Map;const ndc=e=>{const b=hero.getBoundingClientRect();return[(e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2]};let moved=0;const c=canvas;
 c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0});
@@ -255,7 +261,7 @@ c.addEventListener('pointermove',e=>{[mouse.x,mouse.y]=ndc(e);mouse.on=e.pointer
 for(const k of['pointerup','pointercancel'])c.addEventListener(k,e=>{if(k==='pointerup'&&moved<6)tap(e);ptr.delete(e.pointerId)});
 c.addEventListener('pointerleave',()=>mouse.on=false);
 const ray=(x,y)=>new T.Vector3(x,y,.5).unproject(cam).sub(cam.position).normalize();
-function tap(e){const d=ray(...ndc(e));const k=-P.clone().sub(cam.position).dot(d),near=cam.position.clone().addScaledVector(d,-k);if(near.distanceTo(m<FOLD?H0:P)<2.3)return flip();if(d.y<-.01){const h=-cam.position.y/d.y;if(h<60)ripple(cam.position.x+d.x*h,cam.position.z+d.z*h,t(),1.8)}}
+function tap(e){const d=ray(...ndc(e));const k=-P.clone().sub(cam.position).dot(d),near=cam.position.clone().addScaledVector(d,-k);if(near.distanceTo(m<FOLD?H0:P)<2.3)return flip();if(d.y<-.01){const h=-cam.position.y/d.y;if(h<60){ripple(cam.position.x+d.x*h,cam.position.z+d.z*h,t(),1.8);show.drop?.(ndc(e)[0])}}}
 const figure=(to,flipY,gain)=>{U.flip.value=flipY;U.gain.value=gain*(small?1.35:1);R.setRenderTarget(to);R.render(SP,cam);U.veil.value=1;dustMat.depthFunc=T.LessEqualDepth;R.render(SD,cam);U.veil.value=lerp(.16,.035,U.live.value);dustMat.depthFunc=T.GreaterDepth;R.render(SD,cam)};
 function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1:min(1,intro+dt/2.6);DU.wakeUp.value=ss(0,1,intro);
   if(dir){m=clamp(m+dir*dt/(dir>0?DUR:DUR*.55));if(dir>0&&!hit&&m>FOLD+.76*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
@@ -263,6 +269,7 @@ function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1
   ctl.az+=(ctl.taz-ctl.az)*e;ctl.el+=(ctl.tel-ctl.el)*e;
   const pile=1-ss(.10,.50,m),s=ss(.12,.95,f),mid=sin(Math.PI*ss(.15,.8,f)),az=ctl.az+sin(now*.11)*.07+mid*.34+s*.06-pile*.35,el=.035+ctl.el+.09*s+mid*.05+pile*.13,Dn=lerp(lerp(lerp(13.4,16.2,pile),wide?15.5:13.4,s),10.8,mid*.8)*(wide?1:lerp(lerp(1.52,1.80,pile),2.0,s)),fol=(wide?.6:.85)*live,ty=lerp(lerp(2.75,2.15,pile),2.95,s);
   cam.position.set(sin(az)*cos(el)*Dn,max(.5,ty+sin(el)*Dn-.9),cos(az)*cos(el)*Dn);cam.position.x+=P.x*fol;cam.lookAt(P.x*fol,ty,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();const pe=cam.projectionMatrix.elements;pe[8]=wide?-.43:0;pe[9]=wide?-.05:-.03;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();if(skip)return;
+  if(show.on){show.m=m;show.dir=dir;show.live=live;show.beat=beat;show.x=H0.copy(P).project(cam).x;show.on()}
   U.eye.value.copy(cam.position);WU.inv.value.copy(cam.projectionMatrixInverse);WU.cw.value.copy(cam.matrixWorld);
   if(mouse.on&&!dir){const d=ray(mouse.x,mouse.y);U.cut.value.lerp(cam.position.clone().addScaledVector(d,-cam.position.clone().sub(P).dot(d)),.2)}else U.cut.value.lerp(new T.Vector3(0,-30,0),.06);
   const px=VH*pr/(2*Math.tan(cam.fov*Math.PI/360));R.setClearColor(0,1);U.px.value=px*.5;R.setRenderTarget(refl);R.clear();figure(refl,-1,1);
@@ -270,7 +277,7 @@ function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1
   let a=scene;for(const d of dn){down.uniforms.a.value=a.texture;down.uniforms.px.value.set(1/a.width,1/a.height);pass(down,d);a=d}
   for(let i=4;i>=0;i--){up.uniforms.a.value=a.texture;up.uniforms.b.value=dn[i].texture;up.uniforms.px.value.set(1/a.width,1/a.height);pass(up,us[i]);a=us[i]}
   post.uniforms.a.value=scene.texture;post.uniforms.b.value=us[0].texture;pass(post,null)}
-size();label();if(still)U.t.value=3;
+size();label();if(still)U.t.value=3;else show.ready=true;
 addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(still)paint(0)},100)});
 // Draw only while the hero is on screen; step the resolution down if the device can't keep up.
 let rs,raf=0,seen=false,prev=0,cnt=0,slow=0;
