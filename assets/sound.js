@@ -1,6 +1,6 @@
 /* Music for the home hero. Off until the visitor presses Sound; the track is only fetched then.
    assets/bgm.mp3 is an original piece written for this scene: 8 bars that build while the paper sorts itself,
-   a drop on the moment the crane takes off, then 16 bars that loop while it flies.
+   a gentle lift as the crane takes off, then 16 calm bars that loop while it flies. Background, not the show.
    Instruments are recorded samples from MuseScore General (MIT License, S. Christian Collins). */
 import { show } from './crane.js';
 
@@ -36,7 +36,7 @@ if (button && Ctx && show.ready) {
     const go = on && seen && !document.hidden, t = ctx.currentTime; clearTimeout(timer);
     if (go) { ctx.resume(); show.on = frame; }
     else { show.on = null; show.rate = 1; timer = setTimeout(() => ctx.suspend(), 500); }
-    out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(go ? 0.85 : 0, t, go ? 0.2 : 0.1);
+    out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(go ? 0.85 : 0, t, go ? 0.9 : 0.1);
   };
   const load = async () => {
     try { const r = await fetch(new URL('bgm.mp3', import.meta.url)); if (!r.ok) throw 0; track = await ctx.decodeAudioData(await r.arrayBuffer()); }
