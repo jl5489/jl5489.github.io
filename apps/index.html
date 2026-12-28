@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="Jia Liang's Apps">
-<meta property="og:description" content="Stride, Kira 记啦, 亮麻乐 and a desktop companion. Built by me.">
+<meta property="og:description" content="Stride, Kira 记啦, LINEA, 亮麻乐 and a desktop companion. Built by me.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jl5489.github.io/apps/">
 <meta property="og:image" content="https://jl5489.github.io/assets/og-apps.jpg">
@@ -32,7 +32,7 @@
 <link rel="modulepreload" href="/assets/vendor/three/addons/loaders/FontLoader.js">
 <style>body { margin: 0; } [hidden] { display: none !important; }</style>
 <title>Jia Liang's Apps</title>
-<meta name="description" content="Teoh Jia Liang: Power Platform and Nintex workflow builder in Johor Bahru, and the maker of Stride, Kira and Liangmale.">
+<meta name="description" content="Teoh Jia Liang: Power Platform and Nintex workflow builder in Johor Bahru, and the maker of Stride, Kira, LINEA and Liangmale.">
 <style>
 /* Hallmark · genre: editorial · macrostructure: Split Studio · theme: custom (vibe: "maison stationery: powder blue, chocolate, gilt")
  * paper oklch(97.5% 0.012 85) ivory · ink oklch(26% 0.04 55) chocolate · sky oklch(88% 0.05 228) powder blue · accent oklch(77% 0.135 82) gold
@@ -1124,6 +1124,7 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .ship-still { position: absolute; z-index: 0; left: 62%; top: 45%; width: min(46%, 40rem); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
   filter: drop-shadow(0 0.7rem 1.1rem rgb(190 110 110 / 0.28)); transition: opacity 0.6s ease; }
 .holo.is-3d .ship-still { opacity: 0; }
+.holo:not(.is-3d) .holo-3d { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .ship-still { transition: none; } }
 .holo.is-3d .stk:focus-visible { width: auto; height: auto; margin: 0; padding: 0.45em 0.8em 0.4em; clip-path: none; overflow: visible; left: 1rem; top: 6.4rem; transform: none; }
 .stk { text-decoration: none; }
@@ -1161,7 +1162,9 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .cert-verify { font-size: 0.85rem; letter-spacing: 0.04em; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cert-verify:hover { text-decoration-thickness: 2px; }
 
-/* Apps: four chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+/* Apps: five chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
 .ch { position: relative; isolation: isolate; overflow: clip; background: var(--ch-bg); color: var(--ink-2); padding-block: clamp(5rem, 10vw, 9rem); }
 .ch-dark {
   --ink: var(--on-dark); --ink-2: var(--on-dark-2); --muted: var(--on-dark-muted);
@@ -1169,13 +1172,14 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 }
 .ch-stride { --ch-bg: linear-gradient(180deg, oklch(93% 0.06 78) 0%, oklch(86% 0.11 62) 100%); }
 .ch-kira { --ch-bg: radial-gradient(75% 55% at 50% 48%, oklch(41% 0.135 18) 0%, oklch(23% 0.08 16) 100%); }
+.ch-linea { --ch-bg: linear-gradient(180deg, oklch(95.5% 0.02 85) 0%, oklch(89% 0.035 80) 100%); }
 .ch-mj { --ch-bg: radial-gradient(75% 60% at 50% 50%, oklch(43% 0.085 162) 0%, oklch(22% 0.045 165) 100%); }
 .ch-chibi { --ch-bg: linear-gradient(180deg, oklch(93% 0.04 310) 0%, oklch(84% 0.085 305) 100%); }
 .ch:not(.ch-dark) { --accent-ink: oklch(42% 0.15 36); --muted: oklch(38% 0.03 50); }
 .ch-head { display: grid; gap: var(--space-lg); }
 .ch h3 { font-size: clamp(4.6rem, 10.5vw, 8.6rem); line-height: 0.82; white-space: nowrap; letter-spacing: -0.005em; }
 .ch h3 small { display: block; margin-top: 1em; font: 500 clamp(1rem, 1.3vw, 1.25rem) / 1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
-.ch :is(#kira-title, #mj-title) small { margin-top: 1.7em; }
+.ch :is(#kira-title, #linea-title, #mj-title) small { margin-top: 1.7em; }
 .ch .proj-top { min-height: 48px; }
 .ch .proj-top .label { color: var(--accent-ink); }
 .ch-intro { display: grid; gap: var(--space-lg); align-content: end; }
@@ -1197,6 +1201,25 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .ch-mj .felt { width: 100%; box-sizing: border-box; border-radius: 28px; padding-block: clamp(1.4rem, 3vw, 2.5rem); border: 0; overflow: visible; background: radial-gradient(70% 90% at 50% 35%, oklch(50% 0.1 160) 0%, oklch(34% 0.075 163) 100%); }
 .ch-mj .felt { box-shadow: inset 0 0 0 1px oklch(100% 0 0 / 0.14), inset 0 0 0 12px oklch(27% 0.045 60), 0 60px 90px -30px oklch(0% 0 0 / 0.65); padding-inline: clamp(1.7rem, 4vw, 3.2rem); }
 .ch-mj .seat, .ch-mj .felt .label { color: var(--on-dark-2); }
+
+/* LINEA: the same frame as pencil and as colour. The colour sits on a canvas that is painted in along the pointer. */
+.ch-linea .show { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+.ch .linea-stage { position: relative; aspect-ratio: 16 / 9; min-height: 0; padding: 0; border: 0; border-radius: 18px; overflow: clip; background: oklch(93% 0.02 85); touch-action: pan-y; cursor: crosshair; }
+.linea-frame, .linea-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.linea-frame img { object-fit: cover; object-position: var(--lx, 100%) 50%; }
+.linea-frame .full { clip-path: circle(0); }
+/* The new map fades in on top while the old one stays put underneath, so the stage never blinks */
+.linea-frame { opacity: 0; visibility: hidden; transition: opacity 0s 0.32s, visibility 0s 0.32s; }
+.linea-frame.on { z-index: 1; opacity: 1; visibility: visible; transition: opacity 0.32s ease; }
+.linea-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
+.linea-maps { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.linea-bar button { font: 500 var(--text-small) / 1 var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); padding: 0.85rem 1.15rem; cursor: pointer; }
+.linea-bar button:hover { border-color: var(--ink); }
+.linea-maps button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: oklch(96% 0.02 85); }
+.linea-meter { flex: 1 1 12rem; display: flex; align-items: center; gap: var(--space-sm); }
+.linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; transition: background-size 0.25s ease-out; }
+.linea-meter span { min-width: 7.5em; font-variant-numeric: tabular-nums; }
+.icon-linea { background: oklch(96% 0.02 85); }
 
 .pet-side { display: grid; gap: var(--space-lg); align-content: space-between; }
 .pet-share { justify-self: start; }
@@ -1228,6 +1251,7 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
   .show { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); }
   .show > :is(.vid, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
   .show > .pet-side { order: 0; }
+  .ch .linea-stage { aspect-ratio: 4 / 3; }
 }
 @media (min-width: 600px) and (max-width: 899px) { .ch-stride .show { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -1246,6 +1270,7 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
     .show > :nth-child(5) { --fx: 28%; --fy: 190px; --fz: 140px; --rx: 22deg; --ry: -50deg; --rz: 26deg; }
     .ch-kira .show > :nth-child(2) { --fx: 0; --fy: 110px; --fz: -260px; --rx: 34deg; --ry: 0deg; --rz: 4deg; }
     .ch-kira .show > :nth-child(3) { --fx: 24%; --fy: 60px; --fz: 100px; --rx: 18deg; --ry: -46deg; --rz: 20deg; }
+    .ch-linea .show > .stage { --fx: 0; --fy: 80px; --fz: -160px; --rx: 34deg; --ry: 0deg; --rz: -3deg; }
     .ch-mj .show > .stage { --fx: 0; --fy: 60px; --fz: -120px; --rx: 46deg; --ry: 0deg; --rz: 0deg; }
     .ch-chibi .show > .stage { --fx: -8%; --fy: 80px; --fz: -80px; --rx: 20deg; --ry: 26deg; --rz: -6deg; }
     .ch-chibi .show > .pet-side { --fx: 12%; --fy: 60px; --fz: -60px; --rx: 10deg; --ry: -26deg; --rz: 6deg; }
@@ -1311,7 +1336,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
   <section class="doors" aria-label="Sections">
     <div class="wrap">
       <ul class="door-list">
-        <li><a href="#apps"><span class="label">After hours</span><span class="door-t">Apps</span><span class="door-d">Stride, Kira <span lang="zh-Hans">记啦</span>, <span lang="zh-Hans">亮麻乐</span> and a cursor set I drew. Designed, built and shipped by me.</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#apps"><span class="label">After hours</span><span class="door-t">Apps</span><span class="door-d">Stride, Kira <span lang="zh-Hans">记啦</span>, LINEA, <span lang="zh-Hans">亮麻乐</span> and a cursor set I drew. Designed, built and shipped by me.</span><span class="arrow" aria-hidden="true">→</span></a></li>
       </ul>
     </div>
   </section>
@@ -1326,7 +1351,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
       <canvas class="holo-3d" id="holo-3d" aria-hidden="true"></canvas>
       <svg class="ship-still" id="ship-still" viewBox="-126 -866 4484 1224" aria-hidden="true" focusable="false"><defs><linearGradient id="ship-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe4dc"/><stop offset="0.5" stop-color="#f4c4b6"/><stop offset="1" stop-color="#e49b8b"/></linearGradient></defs><path fill="url(#ship-fill)" stroke="#fdeae4" stroke-width="275" stroke-linejoin="round" paint-order="stroke" d="M271 19 Q210 19 168 4 Q125 -11 98 -32 Q71 -52 57 -69 Q43 -86 40 -90 Q20 -115 16 -135 Q11 -155 22 -175 Q32 -195 57 -219 Q80 -241 102 -244 Q124 -246 146 -234 Q167 -222 187 -199 Q211 -172 228 -162 Q245 -153 267 -153 Q294 -153 311 -160 Q328 -166 336 -180 Q344 -193 344 -214 Q344 -231 327 -240 Q310 -250 282 -257 Q255 -264 221 -272 Q187 -281 154 -295 Q134 -303 115 -315 Q96 -327 80 -342 Q63 -358 51 -380 Q39 -401 32 -428 Q26 -455 26 -489 Q26 -550 56 -598 Q87 -646 140 -674 Q194 -702 262 -702 Q311 -702 346 -694 Q381 -686 404 -675 Q426 -664 438 -654 Q450 -645 453 -642 Q486 -612 489 -590 Q492 -569 465 -529 Q435 -486 406 -480 Q377 -475 339 -499 Q331 -505 323 -512 Q315 -520 302 -526 Q288 -531 261 -531 Q251 -531 241 -528 Q231 -524 224 -518 Q217 -513 212 -505 Q208 -497 208 -488 Q208 -467 224 -456 Q240 -444 266 -438 Q293 -432 325 -426 Q357 -420 390 -410 Q417 -401 442 -387 Q467 -373 486 -351 Q505 -329 516 -296 Q528 -264 528 -217 Q528 -152 503 -106 Q478 -61 438 -34 Q399 -6 354 6 Q310 19 271 19 Z M860 9 Q815 9 796 -4 Q777 -18 774 -39 Q770 -60 770 -82 L770 -638 Q770 -661 774 -682 Q778 -702 797 -715 Q816 -728 861 -728 Q906 -728 924 -714 Q943 -701 947 -680 Q951 -660 951 -637 L951 -455 Q966 -469 992 -484 Q1017 -498 1051 -498 Q1115 -498 1166 -464 Q1217 -431 1247 -374 Q1277 -317 1277 -245 L1277 -81 Q1277 -59 1273 -38 Q1269 -18 1250 -4 Q1232 9 1186 9 Q1142 9 1122 -4 Q1103 -17 1099 -38 Q1095 -59 1095 -83 L1095 -246 Q1095 -268 1087 -284 Q1079 -299 1064 -308 Q1049 -317 1028 -317 Q1001 -317 978 -300 Q955 -283 951 -261 L951 -81 Q951 -59 947 -38 Q943 -17 924 -4 Q906 9 860 9 Z M1630 9 Q1585 9 1566 -4 Q1547 -18 1543 -39 Q1540 -60 1540 -82 L1540 -408 Q1540 -430 1544 -450 Q1548 -471 1567 -484 Q1586 -498 1631 -498 Q1676 -498 1695 -484 Q1713 -471 1717 -450 Q1721 -429 1721 -406 L1721 -81 Q1721 -59 1717 -38 Q1713 -17 1695 -4 Q1676 9 1630 9 Z M1630 -547 Q1585 -547 1566 -560 Q1547 -574 1543 -595 Q1540 -616 1540 -638 Q1540 -661 1544 -682 Q1548 -702 1567 -715 Q1586 -728 1631 -728 Q1676 -728 1695 -714 Q1713 -701 1717 -680 Q1721 -659 1721 -637 Q1721 -615 1717 -594 Q1713 -573 1695 -560 Q1676 -547 1630 -547 Z M2256 -3 Q2207 -3 2171 -23 Q2135 -43 2112 -78 Q2089 -112 2078 -156 Q2067 -200 2068 -249 Q2069 -297 2080 -342 Q2092 -387 2115 -422 Q2138 -457 2173 -478 Q2208 -498 2256 -498 Q2300 -498 2342 -477 Q2383 -456 2416 -420 Q2449 -385 2468 -340 Q2487 -295 2487 -247 Q2487 -197 2468 -152 Q2449 -108 2416 -74 Q2384 -41 2342 -22 Q2301 -3 2256 -3 Z M2071 221 Q2027 221 2008 208 Q1989 195 1986 175 Q1982 155 1982 133 L1982 -410 Q1982 -432 1986 -452 Q1989 -472 2008 -486 Q2026 -499 2070 -499 Q2105 -499 2128 -490 Q2151 -480 2161 -460 L2161 132 Q2163 154 2158 174 Q2154 195 2135 208 Q2116 221 2071 221 Z M2232 -173 Q2252 -173 2268 -183 Q2285 -193 2295 -210 Q2305 -226 2305 -245 Q2305 -265 2296 -282 Q2286 -298 2270 -308 Q2253 -317 2233 -317 Q2213 -317 2196 -307 Q2180 -297 2170 -281 Q2161 -265 2161 -245 Q2161 -226 2171 -210 Q2181 -193 2197 -183 Q2213 -173 2232 -173 Z M3051 9 Q3006 9 2987 -4 Q2968 -18 2964 -40 Q2960 -61 2960 -83 L2960 -600 Q2960 -622 2964 -643 Q2968 -664 2987 -678 Q3006 -691 3052 -691 Q3098 -691 3116 -678 Q3135 -664 3139 -643 Q3143 -622 3143 -599 L3143 -82 Q3143 -60 3139 -39 Q3135 -18 3116 -4 Q3097 9 3051 9 Z M3673 9 Q3620 9 3581 -3 Q3542 -15 3517 -40 Q3491 -65 3479 -103 Q3466 -141 3466 -192 L3466 -580 Q3466 -603 3470 -622 Q3474 -642 3493 -654 Q3512 -667 3557 -667 Q3601 -667 3620 -654 Q3639 -640 3643 -619 Q3647 -598 3647 -576 L3647 -201 Q3647 -190 3649 -182 Q3650 -175 3653 -171 Q3656 -167 3661 -165 Q3666 -163 3674 -163 Q3700 -163 3721 -159 Q3741 -155 3753 -138 Q3764 -121 3764 -81 Q3764 -36 3750 -17 Q3736 2 3715 6 Q3694 9 3673 9 Z M3445 -493 L3562 -493 L3700 -498 Q3722 -498 3743 -494 Q3763 -490 3777 -471 Q3790 -452 3790 -406 Q3790 -364 3777 -345 Q3763 -326 3743 -321 Q3722 -316 3699 -316 L3572 -319 L3441 -319 Q3407 -321 3394 -341 Q3381 -361 3381 -407 Q3381 -450 3397 -472 Q3413 -493 3445 -493 Z M4124 -236 Q4079 -236 4060 -248 Q4041 -260 4037 -278 Q4033 -297 4033 -317 L4033 -612 Q4033 -632 4037 -651 Q4041 -670 4060 -682 Q4079 -695 4125 -695 Q4171 -695 4190 -682 Q4208 -670 4212 -650 Q4216 -631 4216 -611 L4216 -316 Q4216 -296 4212 -278 Q4208 -259 4189 -248 Q4170 -236 4124 -236 Z M4124 10 Q4066 10 4047 -12 Q4028 -35 4028 -87 Q4028 -109 4032 -131 Q4037 -153 4057 -168 Q4077 -182 4125 -182 Q4184 -182 4202 -160 Q4220 -138 4220 -85 Q4220 -63 4216 -41 Q4212 -19 4192 -4 Q4172 10 4124 10 Z"/></svg>
       <p class="mono h-tl">Teoh Jia Liang<br>Apps, after hours</p>
-      <p class="mono h-tc">Stride · Kira <span lang="zh-Hans">记啦</span> · <span lang="zh-Hans">亮麻乐</span></p>
+      <p class="mono h-tc">Stride · Kira <span lang="zh-Hans">记啦</span> · LINEA · <span lang="zh-Hans">亮麻乐</span></p>
       <p class="mono h-tr">Each demo below is a working stand-in for the real feature. Go ahead and play.</p>
       <p class="mono h-tr-short">Design · code · tests · release</p>
       <a class="stk stk-1" href="#stride-title" data-jump="stride-title" style="--r:-8deg">STRIDE</a>
@@ -1491,6 +1516,41 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
               <div><dt class="label">Scan</dt><dd>Receipts and history screenshots read on the phone with ML Kit, in English, Malay and Chinese. Nothing is uploaded.</dd></div>
               <div><dt class="label">Plan</dt><dd>Budgets with rollover, recurring bills it spots by itself, credit-card statement cycles, installment plans.</dd></div>
               <div><dt class="label">Privacy</dt><dd>No ads, no subscriptions, no tracking. Works offline; syncs only to your own Google account.</dd></div>
+            </dl>
+      </div>
+    </article>
+    <article class="ch ch-linea" aria-labelledby="linea-title">
+      <div class="wrap">
+        <header class="ch-head">
+          <div class="proj-top"><svg class="proj-icon icon-linea" viewBox="4 12 72 72" aria-hidden="true" fill="none" stroke="#2a2430" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#d8303a" d="M40 34h12l10 10 8 2v10H40z"/><path d="M40 34H30L20 45l-10 3v8h30M46 34v11h15M34 34l-7 11h13"/><circle cx="23" cy="56" r="6.5" fill="#f7f0e2"/><circle cx="57" cy="56" r="6.5" fill="#2a2430"/></svg>
+              <div><span class="label">Racing game · WebGL2 · No libraries</span></div>
+            </div>
+          <h3 id="linea-title">LINEA <small lang="zh-Hans">线外</small></h3>
+          <div class="ch-intro">
+            <p>A 3D racing game set in a drawing nobody has coloured in. Pick up paint as you drive and the world around the car turns from pencil to full colour.</p>
+            <div class="proj-links"><span class="private">Private project</span></div>
+          </div>
+        </header>
+        <div class="show">
+          <div class="stage linea-stage" id="linea-stage">
+              <div class="linea-frame on" data-map="town"><img src="/assets/img/linea-town-line.webp" alt="LINEA: a red car on a pencil-drawn street of old shophouses in Johor Bahru" width="1600" height="900" loading="lazy" decoding="async" draggable="false"></div>
+            </div>
+          <div class="linea-bar">
+            <div class="linea-maps" id="linea-maps" role="group" aria-label="Map">
+              <button type="button" data-map="town" aria-pressed="true">Old street</button>
+              <button type="button" data-map="strait" aria-pressed="false">Johor Strait</button>
+              <button type="button" data-map="neon" aria-pressed="false">Neon</button>
+            </div>
+            <div class="linea-meter"><i id="linea-meter" aria-hidden="true"></i><span class="label" id="linea-pct" role="status">0% coloured</span></div>
+            <button type="button" id="linea-fill">Colour it all</button>
+          </div>
+        </div>
+        <p class="demo-note">Sweep across the drawing to colour it in. Both layers are the same frame from the real game, once in pencil and once in paint.</p>
+        <dl class="facts">
+              <div><dt class="label">Maps</dt><dd>Eight maps join into one lap, from the old streets of Johor Bahru to a neon city. On the way the view flattens into a 2D map, then a side-on shadow play.</dd></div>
+              <div><dt class="label">One file</dt><dd>The whole game is a single HTML file under 200 KB, drawn in raw WebGL2. Nothing to install, and it runs offline.</dd></div>
+              <div><dt class="label">Friends</dt><dd>Up to eight players on the same WiFi, on phones or computers, from one small Python server.</dd></div>
+              <div><dt class="label">Sound</dt><dd>All music is synthesised live. On the old street, more of the 24 festive drums join in as the colour fills up.</dd></div>
             </dl>
       </div>
     </article>
@@ -2121,7 +2181,12 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
     else if (!first) window.scrollTo(0, 0);
     first = false;
   }
-  window.addEventListener('hashchange', show);
+  /* A short cross-fade between pages, where the browser can do it */
+  window.addEventListener('hashchange', function () {
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+    var t = document.startViewTransition(show);
+    [t.ready, t.finished, t.updateCallbackDone].forEach(function (q) { q.catch(function () {}); });
+  });
   show();
   Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function (a) {
     a.addEventListener('click', function (e) {
@@ -2257,6 +2322,129 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
+/* LINEA: paint the colour frame over the pencil frame along the pointer, like driving through it in the game.
+   Each map keeps its own layers, loaded and decoded before it is shown, and each stroke draws only the patch under the brush. */
+(function () {
+  var stage = document.getElementById('linea-stage'); if (!stage) return;
+  var maps = document.getElementById('linea-maps'), meter = document.getElementById('linea-meter'), pct = document.getElementById('linea-pct'), fill = document.getElementById('linea-fill');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MAPS = {
+    town: { x: 1 },
+    strait: { x: 1, alt: 'LINEA: a red car on a pencil-drawn coast road beside the Johor Strait' },
+    neon: { x: 0, alt: 'LINEA: a red car in a night city drawn in white pencil on black' }
+  };
+  var GX = 32, GY = 18, W = 0, H = 0, want = 'town', cur = null, last = null, anim = 0, shown = -1;
+  /* A brush with a ragged edge, so the paint does not look like a torch beam */
+  var brush = document.createElement('canvas'); brush.width = brush.height = 128;
+  (function () { var b = brush.getContext('2d'); for (var i = 0; i < 46; i++) { var a = i * 2.4, d = 44 * Math.sqrt(i / 46), q = 9 + (i * 7 % 11); b.beginPath(); b.arc(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, q, 0, 7); b.fill(); } })();
+  var stamp = document.createElement('canvas'), k = stamp.getContext('2d');
+
+  function decoded(img) { return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }
+  function get(name) {
+    var f = MAPS[name]; if (f.ready) return f;
+    f.el = stage.querySelector('[data-map="' + name + '"]');
+    if (!f.el) {
+      f.el = document.createElement('div'); f.el.className = 'linea-frame'; f.el.dataset.map = name;
+      var l = new Image(1600, 900); l.alt = f.alt; l.draggable = false; l.src = '/assets/img/linea-' + name + '-line.webp'; f.el.appendChild(l);
+      stage.appendChild(f.el);
+    }
+    f.el.style.setProperty('--lx', f.x * 100 + '%');
+    f.line = f.el.firstElementChild; f.line.loading = 'eager';
+    f.cv = document.createElement('canvas'); f.cv.setAttribute('aria-hidden', 'true'); f.c = f.cv.getContext('2d');
+    f.full = new Image(1600, 900); f.full.className = 'full'; f.full.alt = ''; f.full.draggable = false; f.full.src = '/assets/img/linea-' + name + '-col.webp';
+    f.el.appendChild(f.cv); f.el.appendChild(f.full);
+    f.cells = new Uint8Array(GX * GY); f.done = 0; f.whole = false; f.hinted = false; f.src = f.full;
+    f.ready = Promise.all([decoded(f.line), decoded(f.full)]).then(function () {
+      return window.createImageBitmap ? createImageBitmap(f.full).then(function (b) { f.src = b; }, function () {}) : 0;
+    });
+    fit(f);
+    return f;
+  }
+  function meterTo() {
+    var p = cur.whole ? 100 : Math.round(cur.done / (GX * GY) * 100);
+    fill.textContent = cur.whole ? 'Start over' : 'Colour it all';
+    if (p !== shown) { shown = p; meter.style.setProperty('--p', p + '%'); pct.textContent = p + '% coloured'; }
+  }
+  function dab(f, x, y, r) {
+    var D = Math.ceil(r * 2.4), s = Math.max(W / 1600, H / 900), ox = (W - 1600 * s) * f.x, oy = (H - 900 * s) / 2, X = Math.round(x - D / 2), Y = Math.round(y - D / 2);
+    if (stamp.width !== D) stamp.width = stamp.height = D;
+    k.globalCompositeOperation = 'copy'; k.setTransform(1, 0, 0, 1, 0, 0); k.translate(D / 2, D / 2); k.rotate(x * 0.05 + y * 0.03); k.drawImage(brush, -D / 2, -D / 2, D, D);
+    k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-in'; k.drawImage(f.src, ox - X, oy - Y, 1600 * s, 900 * s);
+    f.c.drawImage(stamp, X, Y);
+    for (var j = 0; j < GY; j++) for (var i = 0; i < GX; i++) { var n = j * GX + i; if (!f.cells[n] && Math.hypot((i + 0.5) * W / GX - x, (j + 0.5) * H / GY - y) < r) { f.cells[n] = 1; f.done++; } }
+  }
+  function to(x, y) {
+    var r = Math.max(W * 0.075, H * 0.12), a = last || [x, y], d = Math.hypot(x - a[0], y - a[1]), m = Math.max(1, Math.ceil(d / (r * 0.35)));
+    for (var i = 1; i <= m; i++) dab(cur, a[0] + (x - a[0]) * i / m, a[1] + (y - a[1]) * i / m, r);
+    last = [x, y];
+    if (cur.done > GX * GY * 0.72) flood(x, y); else meterTo();
+  }
+  function flood(x, y) {
+    if (cur.whole) return;
+    cancelAnimationFrame(anim); cur.whole = true; cur.full.style.clipPath = 'none'; meterTo();
+    var z = stage.clientWidth / W, at = 'px at ' + x * z + 'px ' + y * z + 'px)';
+    if (!still && cur.full.animate) cur.wave = cur.full.animate([{ clipPath: 'circle(0' + at }, { clipPath: 'circle(' + Math.hypot(W, H) * z + at }], { duration: 900, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' });
+  }
+  function clear() {
+    if (cur.wave) cur.wave.cancel();
+    cur.full.style.clipPath = ''; cur.c.clearRect(0, 0, W, H); cur.cells.fill(0); cur.done = 0; cur.whole = false; last = null; meterTo();
+  }
+  function hint() {
+    if (!cur || cur.hinted || !W) return; cur.hinted = true;
+    if (still) { last = [W * 0.3, H * 0.6]; to(W * 0.62, H * 0.45); last = null; return; }
+    var t0 = 0; last = null; cancelAnimationFrame(anim);
+    anim = requestAnimationFrame(function step(t) {
+      t0 = t0 || t; var u = Math.min(1, (t - t0) / 1300), e = u * u * (3 - 2 * u);
+      to(W * (0.1 + 0.55 * e), H * (0.8 - 0.42 * e));
+      if (u === 1) last = null; else anim = requestAnimationFrame(step);
+    });
+  }
+  function show(name) {
+    want = name; var f = get(name);
+    return f.ready.then(function () {
+      if (want !== name || cur === f) return;
+      cancelAnimationFrame(anim); last = null;
+      if (cur) cur.el.classList.remove('on');
+      cur = f; f.el.classList.add('on'); meterTo();
+    });
+  }
+  function fit(f) {
+    if (!W || !f.cv || (f.cv.width === W && f.cv.height === H)) return;
+    var keep = null; if (f.done) { keep = document.createElement('canvas'); keep.width = f.cv.width; keep.height = f.cv.height; keep.getContext('2d').drawImage(f.cv, 0, 0); }
+    f.cv.width = W; f.cv.height = H; if (keep) f.c.drawImage(keep, 0, 0, W, H);
+  }
+  function size() {
+    var w = Math.min(1600, Math.round(stage.clientWidth * Math.min(window.devicePixelRatio || 1, 2))), h = Math.round(w * stage.clientHeight / stage.clientWidth);
+    if (!w || !h || (w === W && h === H)) return;
+    W = w; H = h; last = null; for (var n in MAPS) fit(MAPS[n]);
+  }
+  new ResizeObserver(size).observe(stage); size();
+  stage.addEventListener('pointermove', function (e) {
+    if (!cur || cur.whole) return;
+    if (!cur.hinted || anim) { cancelAnimationFrame(anim); anim = 0; cur.hinted = true; if (!stage.painting) last = null; }
+    stage.painting = true;
+    /* offsetX is measured before the scroll tilt is applied, so the paint stays under the pointer */
+    to(e.offsetX * W / stage.clientWidth, e.offsetY * H / stage.clientHeight);
+  });
+  stage.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') last = null; });
+  stage.addEventListener('pointerleave', function () { last = null; stage.painting = false; });
+  fill.addEventListener('click', function () { if (!cur) return; cur.hinted = true; if (cur.whole) clear(); else flood(W * (cur.x ? 0.75 : 0.2), H * 0.55); });
+  maps.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.dataset.map === want) return;
+    Array.prototype.forEach.call(maps.children, function (q) { q.setAttribute('aria-pressed', String(q === b)); });
+    show(b.dataset.map).then(function () { if (cur === MAPS[b.dataset.map]) setTimeout(hint, still ? 0 : 340); });
+  });
+  /* The first map loads when the chapter is near, then the other two, one after another, so switching never waits */
+  new IntersectionObserver(function (en, o) {
+    if (!en[en.length - 1].isIntersecting) return;
+    o.disconnect();
+    var next = show('town');
+    if (!(navigator.connection && navigator.connection.saveData)) next.then(function () { return get('strait').ready; }).then(function () { return get('neon').ready; });
+    new IntersectionObserver(function (en, o) { if (en[en.length - 1].isIntersecting) { o.disconnect(); next.then(hint); } }, { threshold: 0.7 }).observe(stage);
+  }, { rootMargin: '600px' }).observe(stage);
+})();
+</script>
+<script>
 /* Companion stand-in: follows the pointer, ripples on click, slashes on typing, combo swords, sleeps when idle. */
 (function () {
   var stage = document.getElementById('pet-stage'); if (!stage) return;
@@ -2343,16 +2531,25 @@ const ICON_KIRA = '/assets/img/kira-icon-3d.jpg';
 /* Apps header: a puffy, pearly "Ship It!" that tilts toward the pointer. Font: Fredoka Bold (SIL OFL 1.1), only the glyphs used. */
 const FONT = {"glyphs":{" ":{"ha":235,"x_min":0,"x_max":235,"o":""},"!":{"ha":248,"x_min":0,"x_max":248,"o":"m 124 236 q 60 248 79 236 q 37 278 41 260 q 33 317 33 297 l 33 612 q 37 651 33 632 q 60 682 41 670 q 125 695 79 695 q 190 682 171 695 q 212 650 208 670 q 216 611 216 631 l 216 316 q 212 278 216 296 q 189 248 208 259 q 124 236 170 236 m 124 -10 q 47 12 66 -10 q 28 87 28 35 q 32 131 28 109 q 57 168 37 153 q 125 182 77 182 q 202 160 184 182 q 220 85 220 138 q 216 41 220 63 q 192 4 212 19 q 124 -10 172 -10"},"I":{"ha":239,"x_min":0,"x_max":239,"o":"m 119 -9 q 55 4 74 -9 q 32 40 36 18 q 28 83 28 61 l 28 600 q 32 643 28 622 q 55 678 36 664 q 120 691 74 691 q 184 678 166 691 q 207 643 203 664 q 211 599 211 622 l 211 82 q 207 39 211 60 q 184 4 203 18 q 119 -9 165 -9"},"S":{"ha":542,"x_min":0,"x_max":542,"o":"m 271 -19 q 168 -4 210 -19 q 98 32 125 11 q 57 69 71 52 q 40 90 43 86 q 16 135 20 115 q 22 175 11 155 q 57 219 32 195 q 102 244 80 241 q 146 234 124 246 q 187 199 167 222 q 228 162 211 172 q 267 153 245 153 q 311 160 294 153 q 336 180 328 166 q 344 214 344 193 q 327 240 344 231 q 282 257 310 250 q 221 272 255 264 q 154 295 187 281 q 115 315 134 303 q 80 342 96 327 q 51 380 63 358 q 32 428 39 401 q 26 489 26 455 q 56 598 26 550 q 140 674 87 646 q 262 702 194 702 q 346 694 311 702 q 404 675 381 686 q 438 654 426 664 q 453 642 450 645 q 489 590 486 612 q 465 529 492 569 q 406 480 435 486 q 339 499 377 475 q 323 512 331 505 q 302 526 315 520 q 261 531 288 531 q 241 528 251 531 q 224 518 231 524 q 212 505 217 513 q 208 488 208 497 q 224 456 208 467 q 266 438 240 444 q 325 426 293 432 q 390 410 357 420 q 442 387 417 401 q 486 351 467 373 q 516 296 505 329 q 528 217 528 264 q 503 106 528 152 q 438 34 478 61 q 354 -6 399 6 q 271 -19 310 -19"},"h":{"ha":563,"x_min":0,"x_max":563,"o":"m 118 -9 q 54 4 73 -9 q 32 39 35 18 q 28 82 28 60 l 28 638 q 32 682 28 661 q 55 715 36 702 q 119 728 74 728 q 182 714 164 728 q 205 680 201 701 q 209 637 209 660 l 209 455 q 250 484 224 469 q 309 498 275 498 q 424 464 373 498 q 505 374 475 431 q 535 245 535 317 l 535 81 q 531 38 535 59 q 508 4 527 18 q 444 -9 490 -9 q 380 4 400 -9 q 357 38 361 17 q 353 83 353 59 l 353 246 q 345 284 353 268 q 322 308 337 299 q 286 317 307 317 q 236 300 259 317 q 209 261 213 283 l 209 81 q 205 38 209 59 q 182 4 201 17 q 118 -9 164 -9"},"i":{"ha":251,"x_min":0,"x_max":251,"o":"m 125 -9 q 61 4 80 -9 q 38 39 42 18 q 35 82 35 60 l 35 408 q 39 450 35 430 q 62 484 43 471 q 126 498 81 498 q 190 484 171 498 q 212 450 208 471 q 216 406 216 429 l 216 81 q 212 38 216 59 q 190 4 208 17 q 125 -9 171 -9 m 125 547 q 61 560 80 547 q 38 595 42 574 q 35 638 35 616 q 39 682 35 661 q 62 715 43 702 q 126 728 81 728 q 190 714 171 728 q 212 680 208 701 q 216 637 216 659 q 212 594 216 615 q 190 560 208 573 q 125 547 171 547"},"p":{"ha":541,"x_min":0,"x_max":541,"o":"m 300 3 q 215 23 251 3 q 156 78 179 43 q 122 156 133 112 q 112 249 111 200 q 124 342 113 297 q 159 422 136 387 q 217 478 182 457 q 300 498 252 498 q 386 477 344 498 q 460 420 427 456 q 512 340 493 385 q 531 247 531 295 q 512 152 531 197 q 460 74 493 108 q 386 22 428 41 q 300 3 345 3 m 115 -221 q 52 -208 71 -221 q 30 -175 33 -195 q 26 -133 26 -155 l 26 410 q 30 452 26 432 q 52 486 33 472 q 114 499 70 499 q 172 490 149 499 q 205 460 195 480 l 205 -132 q 202 -174 207 -154 q 179 -208 198 -195 q 115 -221 160 -221 m 276 173 q 312 183 296 173 q 339 210 329 193 q 349 245 349 226 q 340 282 349 265 q 314 308 330 298 q 277 317 297 317 q 240 307 257 317 q 214 281 224 297 q 205 245 205 265 q 215 210 205 226 q 241 183 225 193 q 276 173 257 173"},"t":{"ha":429,"x_min":0,"x_max":429,"o":"m 302 -9 q 210 3 249 -9 q 146 40 171 15 q 108 103 120 65 q 95 192 95 141 l 95 580 q 99 622 95 603 q 122 654 103 642 q 186 667 141 667 q 249 654 230 667 q 272 619 268 640 q 276 576 276 598 l 276 201 q 278 182 276 190 q 282 171 279 175 q 290 165 285 167 q 303 163 295 163 q 350 159 329 163 q 382 138 370 155 q 393 81 393 121 q 379 17 393 36 q 344 -6 365 -2 q 302 -9 323 -9 m 74 493 l 191 493 l 329 498 q 372 494 351 498 q 406 471 392 490 q 419 406 419 452 q 406 345 419 364 q 372 321 392 326 q 328 316 351 316 l 201 319 l 70 319 q 23 341 36 321 q 10 407 10 361 q 26 472 10 450 q 74 493 42 493"}},"familyName":"Fredoka","ascender":974,"descender":-236,"underlinePosition":-100,"underlineThickness":50,"boundingBox":{"yMin":-236,"xMin":0,"yMax":974,"xMax":1000},"resolution":1000,"original_font_information":{"copyright":"Copyright 2016 The Fredoka Project Authors. SIL Open Font License 1.1"},"cssFontWeight":"bold","cssFontStyle":"normal","lineHeight":1210};
 const cv = document.getElementById('holo-3d');
-// Built when the Apps page is first opened, so it never competes with the home page's animation.
-if (cv) { const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); try { init(); } catch (e) { cv.remove(); } }); first.observe(cv.parentElement); }
-function init() {
+// Built in short slices, with a pause between them, so opening the page never freezes; the flat word stands in until it is done.
+// It starts when the Apps page opens, or a moment earlier, when a visitor reaches for a link to it.
+let begun = false;
+const begin = () => { if (begun || !cv) return; begun = true; init().catch(() => cv.remove()); };
+const slice = () => new Promise(r => setTimeout(r, 0)).then(() => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 60); }));
+if (cv) {
+  const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); begin(); }); first.observe(cv.parentElement);
+  for (const a of document.querySelectorAll('a[href="#apps"]')) for (const e of ['pointerenter', 'touchstart', 'focus']) a.addEventListener(e, begin, { once: true, passive: true });
+}
+async function init() {
   const frame = cv.parentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene();
+  await slice();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  await slice();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
   camera.position.set(0, 0, 110);
   const font = new FontLoader().parse(FONT);
@@ -2363,7 +2560,7 @@ function init() {
   const mesh = new THREE.Group(), k = SIZE / FONT.resolution, gap = SIZE * 0.2;
   let x = 0;
   for (const ch of 'Ship It!') {
-    if (ch !== ' ') { const g = new THREE.ExtrudeGeometry(font.generateShapes(ch, SIZE), OPTS); g.translate(x, 0, 0); mesh.add(new THREE.Mesh(g, mat)); }
+    if (ch !== ' ') { const g = new THREE.ExtrudeGeometry(font.generateShapes(ch, SIZE), OPTS); g.translate(x, 0, 0); mesh.add(new THREE.Mesh(g, mat)); await slice(); }
     x += FONT.glyphs[ch].ha * k + (ch === ' ' ? 0 : gap);
   }
   const box = new THREE.Box3().setFromObject(mesh), mid = box.getCenter(new THREE.Vector3());
@@ -2374,8 +2571,11 @@ function init() {
   const rim = new THREE.DirectionalLight(0xffd6f0, 0.8); rim.position.set(-60, -20, 40); scene.add(rim);
   // ---- App icons that orbit the word. Box faces: +x, -x, +y, -y, +z (front), -z (back).
   const holo = document.getElementById('holo');
-  const loader = new THREE.TextureLoader();
-  function tex(src) { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+  const pics = [];
+  function tex(src) {
+    const img = new Image(), t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; img.src = src;
+    pics.push(img.decode().then(() => { t.needsUpdate = true; }, () => {})); return t;
+  }
   function tileTex() {
     const c = document.createElement('canvas'); c.width = 384; c.height = 512; const g = c.getContext('2d');
     g.fillStyle = '#f6efdc'; g.fillRect(0, 0, 384, 512);
@@ -2395,7 +2595,8 @@ function init() {
     m.userData = { id: a.id, phase: (i / APPS.length) * Math.PI * 2 + 0.6, hover: 0 };
     rig.add(m); return m;
   });
-  holo.classList.add('is-3d');
+  await slice();
+  await Promise.all([renderer.compileAsync(scene, camera), Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 4000))])]);
   const orbit = { rx: 30, ry: 8, rz: 16, k: 1, tilt: false };
   let hovered = null;
   function place(t) {
@@ -2454,6 +2655,11 @@ function init() {
     renderer.render(scene, camera);
     if (!still) raf = requestAnimationFrame(frameFn);
   }
+  // Upload the letters a few at a time before the first full frame.
+  for (const m of [...mesh.children, ...sats]) { m.visible = false; }
+  for (const m of [...mesh.children, ...sats]) { m.visible = true; renderer.render(scene, camera); m.visible = false; await slice(); }
+  for (const m of [...mesh.children, ...sats]) { m.visible = true; }
+  holo.classList.add('is-3d');
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
     if (visible && resize() && !raf) raf = requestAnimationFrame(frameFn);

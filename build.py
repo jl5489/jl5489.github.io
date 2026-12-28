@@ -22,7 +22,7 @@ APPS_HEAD = [
     ('<meta property="og:title" content="Teoh Jia Liang">',
      '<meta property="og:title" content="Jia Liang\'s Apps">'),
     ('<meta property="og:description" content="Power Platform and Nintex workflows by day, my own apps after hours.">',
-     '<meta property="og:description" content="Stride, Kira 记啦, 亮麻乐 and a desktop companion. Built by me.">'),
+     '<meta property="og:description" content="Stride, Kira 记啦, LINEA, 亮麻乐 and a desktop companion. Built by me.">'),
     ('<meta property="og:url" content="https://jl5489.github.io/">',
      '<meta property="og:url" content="https://jl5489.github.io/apps/">'),
     ('<link rel="canonical" href="https://jl5489.github.io/">',
