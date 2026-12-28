@@ -18,6 +18,7 @@ Parts of `index.html` wrapped in `<!--full-->` … `<!--/full-->` (Work, Certifi
 ## Files
 
 - `assets/img/`: screenshots, app icons and the 3D icon textures
+- `assets/crane.js`: the home scene, a mountain of paperwork that sorts itself into a flying paper crane
 - `assets/fonts/`: Bodoni Moda, Hanken Grotesk, Source Serif 4, Barlow Condensed (SIL OFL)
 - `assets/vendor/three/`: three.js 0.160.0 (MIT) and the add-ons the page imports
 - `assets/og-home.jpg`, `assets/og-apps.jpg`: link preview images (1200×630)
