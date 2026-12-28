@@ -1123,7 +1123,10 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .ship-still { position: absolute; z-index: 0; left: 62%; top: 45%; width: min(46%, 40rem); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
   filter: drop-shadow(0 0.7rem 1.1rem rgb(190 110 110 / 0.28)); transition: opacity 0.6s ease; }
 .holo.is-3d .ship-still { opacity: 0; }
-.holo:not(.is-3d) .holo-3d { visibility: hidden; }
+.holo-3d { transition: opacity 0.4s ease; }
+.holo:not(.is-3d) .holo-3d { opacity: 0; }
+/* While the 3D word is on its way, hold back the flat stickers: its own icons take their place */
+.holo.is-building .stk:not(:focus-visible) { opacity: 0; animation: none; }
 @media (prefers-reduced-motion: reduce) { .ship-still { transition: none; } }
 .holo.is-3d .stk:focus-visible { width: auto; height: auto; margin: 0; padding: 0.45em 0.8em 0.4em; clip-path: none; overflow: visible; left: 1rem; top: 6.4rem; transform: none; }
 .stk { text-decoration: none; }
@@ -1162,6 +1165,9 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .cert-verify:hover { text-decoration-thickness: 2px; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+img[loading] { transition: opacity 0.35s ease; }
+img.is-coming { opacity: 0; }
 
 /* Apps: five chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
 .ch { position: relative; isolation: isolate; overflow: clip; background: var(--ch-bg); color: var(--ink-2); padding-block: clamp(5rem, 10vw, 9rem); }
@@ -2661,6 +2667,30 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
+/* Pictures: once the open page is ready, fetch and decode the rest quietly, in page order, so none of them pops in on scroll.
+   One that is still on its way when it is reached fades in. With data saver on they stay lazy. */
+(function () {
+  var pics = Array.prototype.slice.call(document.querySelectorAll('img[loading="lazy"]'));
+  var save = navigator.connection && navigator.connection.saveData;
+  pics.forEach(function (i) {
+    if (i.complete && i.naturalWidth) return;
+    i.classList.add('is-coming');
+    function show() { i.classList.remove('is-coming'); }
+    i.addEventListener('load', function () { i.decode ? i.decode().then(show, show) : show(); }, { once: true });
+    i.addEventListener('error', show, { once: true });
+  });
+  function next() {
+    var i = pics.shift(); if (!i) return;
+    i.fetchPriority = 'low'; i.decoding = 'sync'; i.loading = 'eager';
+    (i.decode ? i.decode() : Promise.resolve()).then(next, next);
+  }
+  function start() { new Image().src = document.getElementById('stride-vid').poster; next(); next(); next(); }
+  function soon() { if (document.body.dataset.view === 'apps') start(); else setTimeout(function () { (window.requestIdleCallback || setTimeout)(start, { timeout: 2000 }); }, 1200); }
+  if (!save) { if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon); }
+})();
+</script>
+
+<script>
 /* LINEA trailer: nothing downloads until it is asked for; it pauses off screen and goes back to its cover at the end */
 (function () {
   var film = document.getElementById('linea-film'); if (!film) return;
@@ -2673,6 +2703,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
   });
   v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
   new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
+  window.addEventListener('hashchange', function () { v.pause(); });
 })();
 </script>
 
@@ -2889,7 +2920,7 @@ const cv = document.getElementById('holo-3d');
 // Built in short slices, with a pause between them, so opening the page never freezes; the flat word stands in until it is done.
 // It starts when the Apps page opens, or a moment earlier, when a visitor reaches for a link to it.
 let begun = false;
-const begin = () => { if (begun || !cv) return; begun = true; init().catch(() => cv.remove()); };
+const begin = () => { if (begun || !cv) return; begun = true; const h = document.getElementById('holo'), done = () => h.classList.remove('is-building'); h.classList.add('is-building'); const slow = setTimeout(done, 8000); init().then(() => clearTimeout(slow), () => { cv.remove(); done(); }); };
 const slice = () => new Promise(r => setTimeout(r, 0)).then(() => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 60); }));
 if (cv) {
   const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); begin(); }); first.observe(cv.parentElement);
@@ -3014,10 +3045,10 @@ async function init() {
   for (const m of [...mesh.children, ...sats]) { m.visible = false; }
   for (const m of [...mesh.children, ...sats]) { m.visible = true; renderer.render(scene, camera); m.visible = false; await slice(); }
   for (const m of [...mesh.children, ...sats]) { m.visible = true; }
-  holo.classList.add('is-3d');
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && resize() && !raf) raf = requestAnimationFrame(frameFn);
+    if (!visible || raf || !resize()) return;
+    frameFn(performance.now()); holo.classList.add('is-3d');
   }).observe(cv);
   window.addEventListener('resize', () => { if (visible && resize()) renderer.render(scene, camera); });
 }
