@@ -1124,7 +1124,10 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .ship-still { position: absolute; z-index: 0; left: 62%; top: 45%; width: min(46%, 40rem); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
   filter: drop-shadow(0 0.7rem 1.1rem rgb(190 110 110 / 0.28)); transition: opacity 0.6s ease; }
 .holo.is-3d .ship-still { opacity: 0; }
-.holo:not(.is-3d) .holo-3d { visibility: hidden; }
+.holo-3d { transition: opacity 0.4s ease; }
+.holo:not(.is-3d) .holo-3d { opacity: 0; }
+/* While the 3D word is on its way, hold back the flat stickers: its own icons take their place */
+.holo.is-building .stk:not(:focus-visible) { opacity: 0; animation: none; }
 @media (prefers-reduced-motion: reduce) { .ship-still { transition: none; } }
 .holo.is-3d .stk:focus-visible { width: auto; height: auto; margin: 0; padding: 0.45em 0.8em 0.4em; clip-path: none; overflow: visible; left: 1rem; top: 6.4rem; transform: none; }
 .stk { text-decoration: none; }
@@ -1163,6 +1166,9 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .cert-verify:hover { text-decoration-thickness: 2px; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+img[loading] { transition: opacity 0.35s ease; }
+img.is-coming { opacity: 0; }
 
 /* Apps: five chapters on one grid. Each has a head, a show, a note and four facts, in that order. */
 .ch { position: relative; isolation: isolate; overflow: clip; background: var(--ch-bg); color: var(--ink-2); padding-block: clamp(5rem, 10vw, 9rem); }
@@ -1220,6 +1226,17 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; transition: background-size 0.25s ease-out; }
 .linea-meter span { min-width: 7.5em; font-variant-numeric: tabular-nums; }
 .icon-linea { background: oklch(96% 0.02 85); }
+.linea-film { position: relative; aspect-ratio: 16 / 9; margin-top: var(--space-lg); border-radius: 18px; overflow: clip; background: oklch(18% 0.05 290); }
+.linea-film :is(video, button, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.linea-film button { padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
+.linea-film.is-on button { opacity: 0; visibility: hidden; }
+.linea-film button:focus-visible { outline-offset: -6px; outline-color: oklch(96% 0.02 85); }
+.linea-film span { position: absolute; left: clamp(0.75rem, 2.4vw, 1.75rem); bottom: clamp(0.75rem, 2.4vw, 1.75rem); display: flex; align-items: center; gap: 0.6em; padding: 0.85rem 1.25rem 0.85rem 1rem; border-radius: var(--radius-pill); background: oklch(96% 0.02 85); color: oklch(24% 0.03 300); font: 600 var(--text-small) / 1 var(--font-body); }
+.linea-film small { font: inherit; font-weight: 400; opacity: 0.72; }
+.linea-film svg { width: 1.1em; height: 1.1em; }
+@media (max-width: 599px) { .linea-film span { padding: 0.6rem 0.95rem 0.6rem 0.75rem; } .linea-film small { display: none; } }
+.linea-film img { transition: transform 0.6s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .linea-film button:hover img { transform: scale(1.02); } }
 
 .pet-side { display: grid; gap: var(--space-lg); align-content: space-between; }
 .pet-share { justify-self: start; }
@@ -1528,7 +1545,9 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
           <h3 id="linea-title">LINEA <small lang="zh-Hans">线外</small></h3>
           <div class="ch-intro">
             <p>A 3D racing game set in a drawing nobody has coloured in. Pick up paint as you drive and the world around the car turns from pencil to full colour.</p>
-            <div class="proj-links"><span class="private">Private project</span></div>
+            <div class="proj-links">
+              <a class="textlink" href="https://jl5489.github.io/linea/" target="_blank" rel="noopener">Play LINEA ↗</a>
+            </div>
           </div>
         </header>
         <div class="show">
@@ -1544,12 +1563,17 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
             <div class="linea-meter"><i id="linea-meter" aria-hidden="true"></i><span class="label" id="linea-pct" role="status">0% coloured</span></div>
             <button type="button" id="linea-fill">Colour it all</button>
           </div>
+          <div class="linea-film" id="linea-film">
+            <video src="/linea/docs/linea-trailer.mp4" preload="none" playsinline tabindex="-1" aria-label="LINEA trailer: a pencil-drawn street turns to colour, then into a map, a shadow play and a neon city"></video>
+            <button type="button"><img src="/assets/img/linea-trailer-poster.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Watch the trailer <small>0:21, with sound</small></span></button>
+          </div>
         </div>
-        <p class="demo-note">Sweep across the drawing to colour it in. Both layers are the same frame from the real game, once in pencil and once in paint.</p>
+        <p class="demo-note">Sweep across the drawing to colour it in. Both layers are the same frame from the real game, once in pencil and once in paint. The trailer is all real game footage, with the colouring sped up and the dashboard hidden.</p>
         <dl class="facts">
               <div><dt class="label">Maps</dt><dd>Eight maps join into one lap, from the old streets of Johor Bahru to a neon city. On the way the view flattens into a 2D map, then a side-on shadow play.</dd></div>
-              <div><dt class="label">One file</dt><dd>The whole game is a single HTML file under 200 KB, drawn in raw WebGL2. Nothing to install, and it runs offline.</dd></div>
-              <div><dt class="label">Friends</dt><dd>Up to eight players on the same WiFi, on phones or computers, from one small Python server.</dd></div>
+              <div><dt class="label">One file</dt><dd>The whole game is a single HTML file of about 210 KB, drawn in raw WebGL2. Nothing to install, and solo play runs offline.</dd></div>
+              <div><dt class="label">Friends</dt><dd>Up to eight players on phones or computers, wherever they are. One opens a room and sends the link; the cars then talk to each other directly.</dd></div>
               <div><dt class="label">Sound</dt><dd>All music is synthesised live. On the old street, more of the 24 festive drums join in as the colour fills up.</dd></div>
             </dl>
       </div>
@@ -2322,6 +2346,47 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
+/* Pictures: once the open page is ready, fetch and decode the rest quietly, in page order, so none of them pops in on scroll.
+   One that is still on its way when it is reached fades in. With data saver on they stay lazy. */
+(function () {
+  var pics = Array.prototype.slice.call(document.querySelectorAll('img[loading="lazy"]'));
+  var save = navigator.connection && navigator.connection.saveData;
+  pics.forEach(function (i) {
+    if (i.complete && i.naturalWidth) return;
+    i.classList.add('is-coming');
+    function show() { i.classList.remove('is-coming'); }
+    i.addEventListener('load', function () { i.decode ? i.decode().then(show, show) : show(); }, { once: true });
+    i.addEventListener('error', show, { once: true });
+  });
+  function next() {
+    var i = pics.shift(); if (!i) return;
+    i.fetchPriority = 'low'; i.decoding = 'sync'; i.loading = 'eager';
+    (i.decode ? i.decode() : Promise.resolve()).then(next, next);
+  }
+  function start() { new Image().src = document.getElementById('stride-vid').poster; next(); next(); next(); }
+  function soon() { if (document.body.dataset.view === 'apps') start(); else setTimeout(function () { (window.requestIdleCallback || setTimeout)(start, { timeout: 2000 }); }, 1200); }
+  if (!save) { if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon); }
+})();
+</script>
+
+<script>
+/* LINEA trailer: nothing downloads until it is asked for; it pauses off screen and goes back to its cover at the end */
+(function () {
+  var film = document.getElementById('linea-film'); if (!film) return;
+  var v = film.querySelector('video'), b = film.querySelector('button');
+  function cover() { film.classList.remove('is-on'); v.controls = false; v.tabIndex = -1; }
+  v.volume = 0.6;
+  b.addEventListener('click', function () {
+    film.classList.add('is-on'); v.controls = true; v.tabIndex = 0; v.focus({ preventScroll: true });
+    var p = v.play(); if (p) p.catch(function () { if (v.error) cover(); });
+  });
+  v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
+  new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
+  window.addEventListener('hashchange', function () { v.pause(); });
+})();
+</script>
+
+<script>
 /* LINEA: paint the colour frame over the pencil frame along the pointer, like driving through it in the game.
    Each map keeps its own layers, loaded and decoded before it is shown, and each stroke draws only the patch under the brush. */
 (function () {
@@ -2534,7 +2599,7 @@ const cv = document.getElementById('holo-3d');
 // Built in short slices, with a pause between them, so opening the page never freezes; the flat word stands in until it is done.
 // It starts when the Apps page opens, or a moment earlier, when a visitor reaches for a link to it.
 let begun = false;
-const begin = () => { if (begun || !cv) return; begun = true; init().catch(() => cv.remove()); };
+const begin = () => { if (begun || !cv) return; begun = true; const h = document.getElementById('holo'), done = () => h.classList.remove('is-building'); h.classList.add('is-building'); const slow = setTimeout(done, 8000); init().then(() => clearTimeout(slow), () => { cv.remove(); done(); }); };
 const slice = () => new Promise(r => setTimeout(r, 0)).then(() => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 60); }));
 if (cv) {
   const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); begin(); }); first.observe(cv.parentElement);
@@ -2659,10 +2724,10 @@ async function init() {
   for (const m of [...mesh.children, ...sats]) { m.visible = false; }
   for (const m of [...mesh.children, ...sats]) { m.visible = true; renderer.render(scene, camera); m.visible = false; await slice(); }
   for (const m of [...mesh.children, ...sats]) { m.visible = true; }
-  holo.classList.add('is-3d');
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && resize() && !raf) raf = requestAnimationFrame(frameFn);
+    if (!visible || raf || !resize()) return;
+    frameFn(performance.now()); holo.classList.add('is-3d');
   }).observe(cv);
   window.addEventListener('resize', () => { if (visible && resize()) renderer.render(scene, camera); });
 }
