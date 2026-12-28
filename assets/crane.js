@@ -5,6 +5,9 @@
    The character 亮 on the seal is drawn from Ma Shan Zheng (SIL Open Font License 1.1). */
 import * as T from 'three';
 
+// What the scene is doing right now, for sound.js: progress, direction, length in seconds. The music sets rate, to keep the picture on the beat.
+export const show={ready:false,m:0,dir:0,sec:0,rate:1,on:null};
+
 const canvas=document.getElementById('scene'),hero=canvas.parentElement,go=document.getElementById('fold');
 const TAU=Math.PI*2,{sin,cos,random:rnd,floor,abs,sqrt,pow,min,max,hypot,exp}=Math;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=min(screen.width,screen.height)<700,LIANG='M420 338Q446 342 486 341Q525 340 534 335Q545 328 556 323Q572 314 578 306Q583 299 581 287Q577 272 572 267Q562 254 557 176Q552 126 566 90Q579 54 606 39Q648 16 705 14Q762 13 785 34Q799 47 810 100Q813 116 820 116Q838 116 840 18L841 -45L829 -61Q816 -78 811 -78Q806 -78 806 -81Q806 -87 790 -93Q775 -99 753 -102Q700 -110 644 -100Q588 -89 561 -65Q552 -57 550 -57Q547 -57 530 -32Q514 -8 502 14Q483 48 478 69Q474 90 476 136Q480 229 489 286Q490 297 488 299Q487 301 475 303Q457 305 428 302Q400 298 392 291Q384 287 384 286Q384 284 389 279Q397 274 410 252Q423 231 423 224Q423 216 412 188Q402 160 402 153Q402 146 394 122Q387 98 383 90Q379 84 367 57Q355 32 324 -1Q293 -34 261 -55L213 -89Q182 -110 177 -93Q174 -88 184 -76Q193 -65 226 -33Q278 20 288 32Q297 44 299 46Q305 52 324 100Q336 136 340 153Q343 170 343 209Q343 262 348 264Q354 267 354 275Q355 283 352 289Q344 301 366 316Q387 332 420 338ZM357 603Q388 614 442 616Q496 619 500 622Q504 626 510 624Q517 621 541 615Q567 609 573 602Q579 596 579 576Q581 553 575 548Q569 544 555 526Q545 514 543 508Q541 501 542 487Q543 447 522 439Q514 437 489 441Q459 448 420 440Q380 432 375 419Q372 410 425 416Q432 417 438 418Q457 421 522 422Q588 423 627 420Q696 416 751 405Q770 400 776 400Q783 400 790 405Q798 410 802 410Q805 409 814 403Q826 394 846 384Q875 371 882 358Q889 345 881 322Q872 296 852 289Q831 282 804 297Q790 304 770 308Q751 311 748 305Q746 302 734 302Q723 302 722 299Q721 297 706 286Q691 275 679 269Q675 265 675 268Q675 272 691 290Q719 321 719 342Q719 355 689 359Q672 363 658 368Q615 385 508 381Q451 379 446 376Q442 373 417 372Q304 365 248 331Q232 322 227 316Q222 309 217 288Q207 250 214 216Q218 203 217 198Q216 193 205 178Q191 160 180 154Q168 147 153 150Q136 152 128 167Q120 182 118 221L115 263L130 282Q146 299 156 319Q165 337 180 354Q194 370 199 368Q205 366 251 382Q297 398 318 402Q340 406 343 409Q346 412 338 456Q330 500 322 524Q315 548 319 570L325 592ZM475 540 477 576H447Q412 578 386 571Q360 564 356 552Q354 546 361 515L369 484L389 488Q410 493 440 497Q471 501 472 502Q474 504 475 540ZM375 807Q384 814 422 813Q447 812 455 810Q463 807 473 799Q484 789 490 766Q496 744 491 732Q487 721 487 718Q487 715 572 715Q633 716 646 715Q659 714 664 708Q671 699 673 686Q675 672 670 663Q663 650 656 648Q649 646 635 653Q616 661 602 665Q576 674 478 668Q381 662 360 651Q352 647 333 642Q316 638 305 632Q294 625 294 620Q294 615 289 614Q284 613 276 616Q267 618 260 622Q240 634 250 640Q254 642 254 650Q254 673 361 692L402 700L400 714Q398 728 394 732Q390 735 390 744Q390 753 379 776L366 800Z';
@@ -76,9 +79,14 @@ some(.13,()=>{const p=[(rnd()-.5)*W,(rnd()-.5)*HH];add(p,p,mix3(GOLD,COOL,rnd()*
  const d=g.getImageData(0,0,k,k).data,on=[];for(let i=0;i<k*k;i++)if(d[i*4+3]>128)on.push(i);
  some(.075,()=>{const i=on[floor(rnd()*on.length)],p=[.86+((i%k+rnd())/k-.5)*.80,-1.50+(.5-(floor(i/k)+rnd())/k)*.80];add(p,strip(0,rnd()<.5?0:1,.715+pow(rnd(),.7)*.115,pow(rnd(),1.4)*.62),RED,1.2,RED,1.5,1,.55+rnd()*.45)})}
 some(.09,()=>add([rnd(),floor(rnd()*3),rnd(),rnd()],0,GOLD,0,mix3(GOLD,PALE,rnd()),.85,.8,-1,2));
-while(n<N)add([(rnd()-.5)*22,rnd()*rnd()*8,(rnd()-.5)*16,0],0,GOLD,.55,GOLD,.55,.9,-1,1);
-const HASH=`float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+const AIR=N-n;while(n<N)add([(rnd()-.5)*22,rnd()*rnd()*8,(rnd()-.5)*16,0],0,GOLD,.55,GOLD,.55,.9,-1,1);
+{const own=N-AIR,to=new Uint32Array(N);for(let i=0;i<own;i++)to[i]=AIR+i;for(let i=0;i<AIR;i++)to[own+i]=i;for(let i=own-1;i>0;i--){const j=floor(rnd()*(i+1)),x=to[i];to[i]=to[j];to[j]=x}
+ for(const k in arr){const a=arr[k],b=new Float32Array(N*4);for(let i=0;i<N;i++){const o=i*4,q=to[i]*4;b[q]=a[o];b[q+1]=a[o+1];b[q+2]=a[o+2];b[q+3]=a[o+3]}arr[k]=b}}
+// Noise from a small lookup: each texel holds the four corners of its cell, so one read replaces four hashes.
+const NOI=(()=>{const K=256,fr=x=>x-floor(x),h=new Float32Array(K*K),d=new Uint8Array(K*K*4);for(let y=0;y<K;y++)for(let x=0;x<K;x++){let a=fr(x*.1031),b=fr(y*.1030);const q=a*(b+33.33)+b*(a+33.33);a+=q;b+=q;h[y*K+x]=fr((a+b)*a)}
+ for(let y=0;y<K;y++)for(let x=0;x<K;x++)for(let c=0;c<4;c++)d[(y*K+x)*4+c]=h[((y+(c>>1))%K)*K+(x+(c&1))%K]*255;const t=new T.DataTexture(d,K,K);t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t})();
+const HASH=`uniform sampler2D noi;float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 c=texelFetch(noi,ivec2(i)&255,0);vec2 m=mix(c.xz,c.yw,f.x);return mix(m.x,m.y,f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(.8,.6,-.6,.8)*p*2.07;a*=.5;}return s;}`;
 /* ---------- dust and paper share one pose ---------- */
 const TR=26,VT=new Float32Array((NT*3+TR*3)*4),vtex=new T.DataTexture(VT,NT*3+TR*3,1,T.RGBAFormat,T.FloatType);
@@ -120,12 +128,12 @@ vertexShader:`attribute vec4 A;attribute vec2 uv2d;uniform float flip;varying ve
 fragmentShader:`uniform vec3 eye;uniform float intro,burst,m;varying vec3 nn,wp;void main(){vec3 n=normalize(nn),v=normalize(eye-wp);if(dot(n,v)<0.)n=-n;float k=max(dot(n,normalize(vec3(-.45,.75,.55))),0.),b=max(-n.y,0.),f=pow(1.-max(dot(n,v),0.),2.5);
  vec3 c=vec3(.200,.108,.048)*(.10+k*k*1.25)+vec3(.022,.032,.062)*(.45+.55*b)+vec3(.12,.056,.020)*f;c*=mix(.38,1.,smoothstep(.1,.45,m))*(1.+burst*1.5);float a=smoothstep(.45,1.,intro);gl_FragColor=vec4(c*a,mix(.80,.97,smoothstep(.5,.9,m))*a);}`}));
 paper.frustumCulled=false;const SP=new T.Scene();SP.add(paper);
-const NRP=10,rip=Array.from({length:NRP},()=>new T.Vector4(0,0,-99,0));let ri=0;const ripple=(x,z,t,a)=>{rip[ri++%NRP].set(x,z,t,a)};
+const NRP=6,rip=Array.from({length:NRP},()=>new T.Vector4(0,0,-99,0));let ri=0;const ripple=(x,z,t,a)=>{rip[ri++%NRP].set(x,z,t,a)};
 const tri=new T.BufferGeometry();tri.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 const SF=new T.Scene(),quad=new T.Mesh(tri),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;SF.add(quad);
 const FS=(f,u)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:`varying vec2 uv0;void main(){uv0=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:'varying vec2 uv0;'+f});
-const C=()=>({value:new T.Vector3}),WU={t:U.t,run:{value:new T.Vector2},inv:{value:new T.Matrix4},cw:{value:new T.Matrix4},eye:U.eye,refl:{value:null},rip:{value:rip},top:C(),mid:C(),hor:C(),glow:C(),lamp:C(),sea:C(),city:C()};
-const world=FS(`uniform float t;uniform vec2 run;uniform mat4 inv,cw;uniform vec3 eye,top,mid,hor,glow,lamp,sea,city;uniform sampler2D refl;uniform vec4 rip[${NRP}];${HASH}
+const C=()=>({value:new T.Vector3}),WU={t:U.t,run:{value:new T.Vector2},inv:{value:new T.Matrix4},cw:{value:new T.Matrix4},eye:U.eye,noi:{value:NOI},refl:{value:null},sea2:{value:null},full:{value:0},rip:{value:rip},top:C(),mid:C(),hor:C(),glow:C(),lamp:C(),sea:C(),city:C()};
+const world=FS(`uniform float t;uniform vec2 run;uniform mat4 inv,cw;uniform vec3 eye,top,mid,hor,glow,lamp,sea,city;uniform sampler2D refl,sea2;uniform float full;uniform vec4 rip[${NRP}];${HASH}
 vec3 sky(vec3 d,float blur){float e=max(d.y,0.),az=atan(d.x,-d.z);vec3 c=mix(hor,mid,smoothstep(0.,.17,e));c=mix(c,top,smoothstep(.1,.62,e));
  float s=exp(-az*az*2.2);c+=glow*(exp(-e*15.)*.75+exp(-e*5.)*.3)*(.22+s);
  vec2 q=vec2(az*2.4+t*.004,1.15/(e+.11));float cl=smoothstep(.47,.86,fb(q*vec2(1.3,1.)))*smoothstep(.015,.16,e)*smoothstep(.75,.2,e);c=mix(c,mix(mid*.75,glow*.95+hor*.3,exp(-e*7.)*(.35+s)),cl*.62);
@@ -137,13 +145,13 @@ vec3 sky(vec3 d,float blur){float e=max(d.y,0.),az=atan(d.x,-d.z);vec3 c=mix(hor
  float bd=abs(e-.0045);c+=lamp*exp(-bd*bd*5e5)*step(.80,h1(vec2(floor(az*230.),1.)))*.8;return c;}
 float wave(vec2 p,float f){vec2 a=p*vec2(.55,1.25);float h=fb(a*.55+vec2(t*.10,t*.16))*1.1+vn(a*2.3-vec2(t*.35,-t*.22))*.26*f+vn(a*6.1+vec2(-t*.5,t*.7))*.085*f*f;return h;}
 void main(){vec4 v=inv*vec4(uv0*2.-1.,1.,1.);vec3 d=normalize((cw*vec4(v.xyz/v.w,0.)).xyz);vec3 c;
- if(d.y>=-.0005)c=sky(d,0.);else{float D=eye.y/-d.y;vec2 p=eye.xz+d.xz*D;float f=1./(1.+D*.035);vec2 pr=p+run;float e=.045+D*.004;float h=wave(pr,f);
+ if(full>.5&&d.y<-.0005)c=texture2D(sea2,uv0).rgb;else if(d.y>=-.0005)c=full<.5&&d.y>.02?hor:sky(d,0.);else{float D=eye.y/-d.y;vec2 p=eye.xz+d.xz*D;float f=1./(1.+D*.035);vec2 pr=p+run;float e=.045+D*.004;float h=wave(pr,f);
   vec2 n=vec2(h-wave(pr+vec2(e,0.),f),h-wave(pr+vec2(0.,e),f))/e*.115*(.35+f);float ringL=0.;
   for(int i=0;i<${NRP};i++){vec4 r=rip[i];float a=t-r.z;if(a>0.&&a<5.){vec2 q=p-r.xy;float l=length(q),R=a*1.5,x=(l-R);float g=exp(-x*x*9.)*r.w*exp(-a*.95)*smoothstep(0.,.25,l);float s=sin(x*13.)*g;n+=q/max(l,.01)*s*.5;ringL+=abs(s)*.10;}}
   vec3 N=normalize(vec3(n.x,1.,n.y)),r=reflect(d,N);r.y=abs(r.y)+.001;float fr=.05+.95*pow(1.-max(dot(-d,N),0.),4.);
   vec3 s=sky(normalize(r),1.);c=mix(sea,s,clamp(fr*1.05,0.,1.));
   vec2 o=vec2(n.x*.55,n.y*.9)*(.22+.5*f);vec3 rf=vec3(0.);float j=h1(gl_FragCoord.xy);for(int i=0;i<5;i++){float k=(float(i)+j)/5.-.5;rf+=texture2D(refl,clamp(uv0+o+vec2(o.x*k*1.2,k*.035),0.001,.999)).rgb;}
-  c+=rf/5.*(.35+.65*fr)*1.25;c+=(glow+lamp*.3)*ringL*(.3+fr);c=mix(c,sky(normalize(vec3(d.x,.002,d.z)),1.),smoothstep(70.,420.,D)*.75);}
+  c+=rf/5.*(.35+.65*fr)*1.25;c+=(glow+lamp*.3)*ringL*(.3+fr);if(D>70.)c=mix(c,sky(normalize(vec3(d.x,.002,d.z)),1.),smoothstep(70.,420.,D)*.75);}
  gl_FragColor=vec4(c,1.);}`,WU);
 const down=FS(`uniform sampler2D a;uniform vec2 px;void main(){vec3 c=texture2D(a,uv0).rgb*.5;c+=(texture2D(a,uv0+px).rgb+texture2D(a,uv0-px).rgb+texture2D(a,uv0+vec2(px.x,-px.y)).rgb+texture2D(a,uv0+vec2(-px.x,px.y)).rgb)*.125;gl_FragColor=vec4(min(c,vec3(12.)),1.);}`,{a:{value:null},px:{value:new T.Vector2}});
 const up=FS(`uniform sampler2D a,b;uniform vec2 px;uniform float k;void main(){vec3 c=texture2D(a,uv0).rgb*.25;c+=(texture2D(a,uv0+vec2(px.x,0.)).rgb+texture2D(a,uv0-vec2(px.x,0.)).rgb+texture2D(a,uv0+vec2(0.,px.y)).rgb+texture2D(a,uv0-vec2(0.,px.y)).rgb)*.125;c+=(texture2D(a,uv0+px).rgb+texture2D(a,uv0-px).rgb+texture2D(a,uv0+vec2(px.x,-px.y)).rgb+texture2D(a,uv0+vec2(-px.x,px.y)).rgb)*.0625;gl_FragColor=vec4(texture2D(b,uv0).rgb+c*k,1.);}`,{a:{value:null},b:{value:null},px:{value:new T.Vector2},k:{value:.8}});
@@ -215,10 +223,13 @@ const q0=new T.Quaternion,q1=new T.Quaternion,qa=new T.Quaternion,E3=new T.Euler
 M4.makeBasis(new T.Vector3(dx,dy,0),new T.Vector3(0,0,1),new T.Vector3(dy,-dx,0));q0.setFromRotationMatrix(M4);
 const P=new T.Vector3,ONE=new T.Vector3(1,1,1),cur=K0.map(a=>[...a]);
 function flapWing(p,s,w,open,t,y0){if(abs(p[2])<.21)return p;const r=abs(p[2])-.2,a=lerp(-1.28,.16+.34*sin(w-r*.42),open),d=p[1]-y0,bow=open*.03*r*r*sin(w-1.3);p[2]=s*(.2+r*cos(a)-d*sin(a));p[1]=y0+r*sin(a)+d*cos(a)+bow;return p}
+// Timing shared with the music: the lift is at 15.83 s, a beat is .4947 s. The flash as the wings open lands on the lift,
+// the wings are at the top of their stroke there, and every stroke after it takes six beats.
+const FOLD=.57,FLASH=.775,LIFT=15.83,DUR=LIFT/(FOLD+FLASH*(1-FOLD)),FLAP=TAU/(6*LIFT/32);
 const YAW=-.56;let wideView=true;const p2x=p=>abs(p[0]);let flapT=0;
 const off=new T.Vector3,hist=[at(1,3),at(3,3),at(2,3)],tip=new T.Vector3;let F=0,age=0,fresh=true,bank=0;
 function pose(m,t,dt){const f1=i=>ss(.25+i*.018,.47+i*.018,m),f2=i=>ss(.47+i*.02,.71+i*.02,m),open=ss(.69,.84,m),live=ss(.78,.97,m);
-  flapT+=dt*lerp(2.6,2.15,live);const w=flapT;
+  flapT+=dt*FLAP;const w=flapT;
   for(let v=0;v<45;v++){const c=v<5?-1:floor((v-5)/10),d=c<0?0:[2.4,0,1.2,.6][c],a=f1(d),b=f2(d);let k2=[...K2[v]];if(c===1||c===3)flapWing(k2,c===1?-1:1,w,open,t,.06);
     if(c===0)k2[1]+=sin(w-1.1)*.045*live*max(0,p2x(k2)-.5);if(c===2)k2[1]-=sin(w-.6)*.05*live*max(0,p2x(k2)-.5);
     const lift=sin(Math.PI*a)*.22*(c===1||c===3?1:.6)*(1-b);let q=mix3(K0[v],K1[v],a);if(c>=0)q[1]+=lift;cur[v]=mix3(q,k2,b)}
@@ -232,21 +243,29 @@ function pose(m,t,dt){const f1=i=>ss(.25+i*.018,.47+i*.018,m),f2=i=>ss(.47+i*.02
   P.set(off.x*live,y+off.y*live,off.z*live);U.G.value.compose(P,qa,ONE);
   if(live<.02)fresh=true;age+=dt;const push=age>=.12;if(push)age%=.12;
   for(let k=0;k<3;k++){tip.set(...cur[hist[k]]).applyMatrix4(U.G.value);const o=(NT*3+k*TR)*4;if(fresh)for(let i=0;i<TR;i++)VT.set([tip.x,tip.y,tip.z],o+i*4);else if(push)VT.copyWithin(o+4,o,o+(TR-1)*4);VT.set([tip.x,tip.y,tip.z],o)}if(live>.02)fresh=false;U.age.value=age;vtex.needsUpdate=true;
-  U.m.value=m;U.live.value=live;U.wave.value=1-ss(.10,.32,m);U.burst.value=exp(-(((m-.775)/.045)**2));return live}
+  U.m.value=m;U.live.value=live;U.wave.value=1-ss(.10,.32,m);U.burst.value=exp(-(((m-FLASH)/.045)**2));return live}
 
 /* ---------- renderer ---------- */
 let R;try{R=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})}catch(e){R=null;canvas.remove();go.hidden=true}
 if(R){
 R.autoClear=false;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;
 const Q=new T.Quaternion,E4=new T.Euler,H0=new T.Vector3;const cam=new T.PerspectiveCamera(36,1,.5,900),rt=(w,h,depthBuffer=false)=>new T.WebGLRenderTarget(max(2,floor(w)),max(2,floor(h)),{type:T.HalfFloatType,depthBuffer,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
-let VW,VH,prNow,wide,pr=min(devicePixelRatio||1,small?1.6:1.75),scene,refl,dn=[],us=[];
+let VW,VH,prNow,wide,q=1,pr=1,scene,refl,sea,dn=[],us=[];
 const pass=(mat,to)=>{quad.material=mat;R.setRenderTarget(to);R.render(SF,ortho)};
-function size(){const cw=hero.clientWidth,ch=hero.clientHeight;if(!cw||!ch||(cw===VW&&ch===VH&&prNow===pr))return;VW=cw;VH=ch;prNow=pr;wide=wideView=VW>VH*1.05;R.setPixelRatio(pr);R.setSize(VW,VH,false);for(const r of[scene,refl,...dn,...us])r?.dispose();const w=VW*pr,h=VH*pr;scene=rt(w,h,true);refl=rt(w/2,h/2,true);dn=[];us=[];for(let i=1;i<=6;i++){dn.push(rt(w/2**i,h/2**i));if(i<6)us.push(rt(w/2**i,h/2**i))}cam.aspect=VW/VH}
-let m=0,dir=0,intro=0,lastBeat=0,hit=0;const DUR=18,FOLD=.57,t=()=>U.t.value;
+function size(){const cw=hero.clientWidth,ch=hero.clientHeight;if(!cw||!ch)return;pr=min(devicePixelRatio||1,1.75,sqrt((small?1.0e6:2.3e6)/(cw*ch)))*q;if(cw===VW&&ch===VH&&prNow===pr)return;VW=cw;VH=ch;prNow=pr;wide=wideView=VW>VH*1.05;R.setPixelRatio(pr);R.setSize(VW,VH,false);for(const r of[scene,refl,sea,...dn,...us])r?.dispose();const w=VW*pr,h=VH*pr;scene=rt(w,h,true);refl=rt(w/2,h/2,true);sea=rt(w*.6,h*.6);dn=[];us=[];for(let i=1;i<=6;i++){dn.push(rt(w/2**i,h/2**i));if(i<6)us.push(rt(w/2**i,h/2**i))}cam.aspect=VW/VH}
+let m=0,dir=0,intro=0,lastBeat=0,hit=0;const t=()=>U.t.value;
 const busy=()=>dir!==0;
 function label(){go.textContent=(dir?dir<0:m<.5)?'Automate it':'Start over';go.setAttribute('aria-disabled',busy())}
 function flip(){if(busy())return;if(still){m=m<.5?1:0;label();for(let i=0;i<60;i++)paint(.05,true);paint(0);return}dir=m<.5?1:-1;hit=0;label();ripple(0,0,t(),.7)}
 go.onclick=flip;
+// The story starts by itself, once, at the visitor's first sign of life on the home page: a move, press, scroll, swipe or key.
+// After that only the button plays it again.
+const FIRST=['pointermove','pointerdown','wheel','touchmove','scroll','keydown'];let mx=null;
+const begin=e=>{if(!seen||!hero.clientHeight)return;
+  if(e.type==='scroll'&&scrollY<4||e.type==='pointerdown'&&e.target.closest?.('a')||e.type==='keydown'&&(e.key==='Enter'||e.ctrlKey||e.metaKey||e.altKey))return;
+  if(e.type==='pointermove'){mx??=[e.clientX,e.clientY];if(hypot(e.clientX-mx[0],e.clientY-mx[1])<8)return}
+  for(const k of FIRST)removeEventListener(k,begin);if(m===0&&!dir)flip()};
+if(!still)for(const k of FIRST)addEventListener(k,begin,{passive:true});
 
 const ctl={az:0,el:0,taz:0,tel:0},mouse={x:0,y:0,on:false},ptr=new Map;const ndc=e=>{const b=hero.getBoundingClientRect();return[(e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2]};let moved=0;const c=canvas;
 c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0});
@@ -255,26 +274,35 @@ c.addEventListener('pointermove',e=>{[mouse.x,mouse.y]=ndc(e);mouse.on=e.pointer
 for(const k of['pointerup','pointercancel'])c.addEventListener(k,e=>{if(k==='pointerup'&&moved<6)tap(e);ptr.delete(e.pointerId)});
 c.addEventListener('pointerleave',()=>mouse.on=false);
 const ray=(x,y)=>new T.Vector3(x,y,.5).unproject(cam).sub(cam.position).normalize();
-function tap(e){const d=ray(...ndc(e));const k=-P.clone().sub(cam.position).dot(d),near=cam.position.clone().addScaledVector(d,-k);if(near.distanceTo(m<FOLD?H0:P)<2.3)return flip();if(d.y<-.01){const h=-cam.position.y/d.y;if(h<60)ripple(cam.position.x+d.x*h,cam.position.z+d.z*h,t(),1.8)}}
-const figure=(to,flipY,gain)=>{U.flip.value=flipY;U.gain.value=gain*(small?1.35:1);R.setRenderTarget(to);R.render(SP,cam);U.veil.value=1;dustMat.depthFunc=T.LessEqualDepth;R.render(SD,cam);U.veil.value=lerp(.16,.035,U.live.value);dustMat.depthFunc=T.GreaterDepth;R.render(SD,cam)};
+function tap(e){const d=ray(...ndc(e));if(d.y<-.01){const h=-cam.position.y/d.y;if(h<60)ripple(cam.position.x+d.x*h,cam.position.z+d.z*h,t(),1.8)}}
+const figure=(to,flipY,gain)=>{U.flip.value=flipY;U.gain.value=gain*(small?1.35:1);R.setRenderTarget(to);R.render(SP,cam);
+  // Dust nobody can see is not drawn: none of the sheet's before it lights up, half (at twice the light) in the reflection, none behind the finished crane.
+  const own=N-AIR,lit=U.intro.value>0,half=flipY<0;if(half)U.gain.value*=1.8;g.setDrawRange(0,AIR+(lit?floor(own*(half?.5:1)):0));U.veil.value=1;dustMat.depthFunc=T.LessEqualDepth;R.render(SD,cam);
+  if(!half&&lit&&U.live.value<.98){U.veil.value=lerp(.16,0,U.live.value);dustMat.depthFunc=T.GreaterDepth;R.render(SD,cam)}};
 function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1:min(1,intro+dt/2.6);DU.wakeUp.value=ss(0,1,intro);
-  if(dir){m=clamp(m+dir*dt/(dir>0?DUR:DUR*.55));if(dir>0&&!hit&&m>FOLD+.76*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
+  if(dir){m=clamp(m+dir*dt/(dir>0?DUR/show.rate:DUR*.55));if(dir>0&&!hit&&m>=FOLD+FLASH*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
+  if(dir>0)flapT=Math.PI/2+.8+(m*DUR-LIFT)*FLAP;
   const f=clamp((m-FOLD)/(1-FOLD)),live=pose(f,now,dt);U.intro.value=ss(.35,.49,m);desk.visible=m<.6;if(desk.visible){Q.setFromEuler(E4.set(sin(now*.43)*.035,-.34+sin(now*.31)*.10,sin(now*.37)*.02));mess(m,now,H0.set(0,3+sin(now*.6)*.08,0),Q)}const beat=floor((flapT-1.2)/TAU);if(beat!==lastBeat){lastBeat=beat;if(live>.6)ripple(P.x,P.z,now,.8)}
   ctl.az+=(ctl.taz-ctl.az)*e;ctl.el+=(ctl.tel-ctl.el)*e;
   const pile=1-ss(.10,.50,m),s=ss(.12,.95,f),mid=sin(Math.PI*ss(.15,.8,f)),az=ctl.az+sin(now*.11)*.07+mid*.34+s*.06-pile*.35,el=.035+ctl.el+.09*s+mid*.05+pile*.13,Dn=lerp(lerp(lerp(13.4,16.2,pile),wide?15.5:13.4,s),10.8,mid*.8)*(wide?1:lerp(lerp(1.52,1.80,pile),2.0,s)),fol=(wide?.6:.85)*live,ty=lerp(lerp(2.75,2.15,pile),2.95,s);
   cam.position.set(sin(az)*cos(el)*Dn,max(.5,ty+sin(el)*Dn-.9),cos(az)*cos(el)*Dn);cam.position.x+=P.x*fol;cam.lookAt(P.x*fol,ty,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();const pe=cam.projectionMatrix.elements;pe[8]=wide?-.43:0;pe[9]=wide?-.05:-.03;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();if(skip)return;
+  show.m=m;show.dir=dir;show.on?.()
   U.eye.value.copy(cam.position);WU.inv.value.copy(cam.projectionMatrixInverse);WU.cw.value.copy(cam.matrixWorld);
   if(mouse.on&&!dir){const d=ray(mouse.x,mouse.y);U.cut.value.lerp(cam.position.clone().addScaledVector(d,-cam.position.clone().sub(P).dot(d)),.2)}else U.cut.value.lerp(new T.Vector3(0,-30,0),.06);
   const px=VH*pr/(2*Math.tan(cam.fov*Math.PI/360));R.setClearColor(0,1);U.px.value=px*.5;R.setRenderTarget(refl);R.clear();figure(refl,-1,1);
-  U.px.value=px;WU.refl.value=refl.texture;R.setRenderTarget(scene);R.clear();pass(world,scene);figure(scene,1,1);
+  U.px.value=px;WU.refl.value=refl.texture;WU.sea2.value=null;WU.full.value=0;pass(world,sea);WU.sea2.value=sea.texture;WU.full.value=1;R.setRenderTarget(scene);R.clear();pass(world,scene);figure(scene,1,1);
   let a=scene;for(const d of dn){down.uniforms.a.value=a.texture;down.uniforms.px.value.set(1/a.width,1/a.height);pass(down,d);a=d}
   for(let i=4;i>=0;i--){up.uniforms.a.value=a.texture;up.uniforms.b.value=dn[i].texture;up.uniforms.px.value.set(1/a.width,1/a.height);pass(up,us[i]);a=us[i]}
   post.uniforms.a.value=scene.texture;post.uniforms.b.value=us[0].texture;pass(post,null)}
-size();label();if(still)U.t.value=3;
+size();label();if(still)U.t.value=3;else show.ready=true;show.sec=DUR;
 addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(still)paint(0)},100)});
-// Draw only while the hero is on screen; step the resolution down if the device can't keep up.
-let rs,raf=0,seen=false,prev=0,cnt=0,slow=0;
-const loop=ms=>{raf=requestAnimationFrame(loop);const raw=ms-prev;prev=ms;paint(clamp(raw/1000,0,.05));if(++cnt>5&&raw>24&&raw<400)slow++;if(cnt===70){if(slow>38&&pr>.7){pr=max(.65,pr*.78);size()}cnt=slow=0}};
-const wake=()=>{cancelAnimationFrame(raf);raf=0;if(!seen||document.hidden)return;size();if(still)return paint(0);prev=performance.now();raf=requestAnimationFrame(loop)};
+// Draw only while the hero is on screen. Every 40 frames look at the typical frame: if it misses 60 a second, draw fewer pixels;
+// if that does not help (a 30 Hz screen, a busy phone), go back and leave it.
+let rs,raf=0,seen=false,prev=0,step=1/60,ft=[],tried=0,settled=false;
+const judge=raw=>{if(settled||raw>250)return;ft.push(raw);if(ft.length<48)return;const mid=ft.slice(8).sort((a,b)=>a-b)[20];ft=[];
+  if(tried&&mid>tried*.93){q=min(1,q/.78);tried=0;settled=true;size();return}
+  if(mid>19&&q>.5){tried=mid;q*=.78;size()}else tried=0};
+const loop=ms=>{raf=requestAnimationFrame(loop);const raw=ms-prev;prev=ms;step+=(clamp(raw/1000,0,.08)-step)*.3;paint(step);judge(raw)};
+const wake=()=>{cancelAnimationFrame(raf);raf=0;if(!seen||document.hidden)return;size();if(still)return paint(0);prev=performance.now();ft=[];raf=requestAnimationFrame(loop)};
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()}).observe(hero);document.addEventListener('visibilitychange',wake);
 }

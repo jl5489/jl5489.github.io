@@ -851,6 +851,15 @@ h1, h2, h3 { font-weight: var(--h-weight); text-transform: var(--h-case); }
 @media (max-width: 899px) { .hero::after { height: 48%; background: linear-gradient(180deg, var(--shade-0), var(--shade) 42%); } }
 .hero-place .chip { background: var(--accent); color: var(--brown); }
 .hero-place .chip:hover { background: var(--accent-hi); }
+.hero-btns { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.hero-place #sound { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-2); }
+.hero-place #sound[hidden] { display: none; }
+.hero-place #sound:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+#sound svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.45; }
+#sound path { transform-origin: 50% 50%; transform: scaleY(0.22); transition: transform var(--dur-med) var(--ease-out); }
+.hero-place #sound[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#sound[aria-pressed="true"] svg { opacity: 1; }
+#sound[aria-pressed="true"] path { transform: none; }
 .hero .lede { color: var(--ink-2); }
 .hero-place .label { color: var(--accent); }
 .hero .textlink { background-image: linear-gradient(var(--accent), var(--accent)); }
@@ -1067,10 +1076,10 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
 .hb-1 { width: 72%; aspect-ratio: 1; left: -6%; top: -4%; background: conic-gradient(from 0deg, var(--h1), var(--h2), var(--h3), var(--h4), var(--h1)); animation: hb-spin 28s linear infinite; }
 .hb-2 { width: 64%; aspect-ratio: 1; right: -8%; bottom: -10%; background: conic-gradient(from 180deg, var(--h4), var(--h1), var(--h3), var(--h2), var(--h4)); animation: hb-spin 34s linear infinite reverse; }
 .hb-3 { width: 46%; aspect-ratio: 1; left: 30%; top: 18%; background: radial-gradient(circle, var(--h-streak), transparent 62%); animation: hb-drift 14s var(--ease-in-out) infinite alternate; }
-.hb-4 { inset: 0; border-radius: 0; background: repeating-linear-gradient(118deg, transparent 0 9%, var(--h-streak) 11%, transparent 15% 24%); opacity: 0.55; animation: hb-slide 18s linear infinite; }
+.hb-4 { inset: 0 -14%; border-radius: 0; background: repeating-linear-gradient(118deg, transparent 0 9%, var(--h-streak) 11%, transparent 15% 24%); opacity: 0.55; animation: hb-slide 22s var(--ease-in-out) infinite alternate; }
 @keyframes hb-spin { to { transform: rotate(360deg); } }
 @keyframes hb-drift { from { transform: translate(-12%, -6%) scale(0.9); } to { transform: translate(14%, 10%) scale(1.15); } }
-@keyframes hb-slide { from { background-position: 0 0; } to { background-position: 1200px 0; } }
+@keyframes hb-slide { from { transform: translateX(-10%); } to { transform: translateX(10%); } }
 .holo-frame { position: absolute; inset: calc(var(--space-2xl) + 2.6rem) clamp(12px, 3vw, 44px) clamp(12px, 3vw, 44px); border: 1px solid var(--h-line); background: var(--h-panel); }
 .holo-grid { position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(var(--h-line), var(--h-line)), linear-gradient(var(--h-line), var(--h-line)), linear-gradient(var(--h-line), var(--h-line)), linear-gradient(var(--h-line), var(--h-line));
@@ -1288,7 +1297,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
       <h1 id="hero-title"><span>Turning chaos</span><span>into <b class="foil">flow.</b></span></h1>
       <div class="hero-foot">
         <p class="lede">I build the approval systems companies run on, using Microsoft Power Platform and Nintex. After hours I design and ship my own apps.</p>
-        <p class="hero-place"><span class="label">Johor Bahru, Malaysia</span><button class="chip chip-sm" id="fold" type="button">Automate it</button></p>
+        <p class="hero-place"><span class="label">Johor Bahru, Malaysia</span><span class="hero-btns"><button class="chip chip-sm" id="fold" type="button">Automate it</button><button class="chip chip-sm" id="sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1 4v4M4.5 2.5v7M8 0.5v11M11.5 2.5v7M15 4v4"/></svg>Sound</button></span></p>
         <div class="hero-links">
           <a class="textlink" href="#apps">Apps →</a>
           <a class="textlink" href="https://www.linkedin.com/in/jia-liang-teoh-23020a2a4" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -2321,6 +2330,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script type="module" src="/assets/crane.js"></script>
+<script type="module" src="/assets/sound.js"></script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -2333,12 +2343,12 @@ const ICON_KIRA = '/assets/img/kira-icon-3d.jpg';
 /* Apps header: a puffy, pearly "Ship It!" that tilts toward the pointer. Font: Fredoka Bold (SIL OFL 1.1), only the glyphs used. */
 const FONT = {"glyphs":{" ":{"ha":235,"x_min":0,"x_max":235,"o":""},"!":{"ha":248,"x_min":0,"x_max":248,"o":"m 124 236 q 60 248 79 236 q 37 278 41 260 q 33 317 33 297 l 33 612 q 37 651 33 632 q 60 682 41 670 q 125 695 79 695 q 190 682 171 695 q 212 650 208 670 q 216 611 216 631 l 216 316 q 212 278 216 296 q 189 248 208 259 q 124 236 170 236 m 124 -10 q 47 12 66 -10 q 28 87 28 35 q 32 131 28 109 q 57 168 37 153 q 125 182 77 182 q 202 160 184 182 q 220 85 220 138 q 216 41 220 63 q 192 4 212 19 q 124 -10 172 -10"},"I":{"ha":239,"x_min":0,"x_max":239,"o":"m 119 -9 q 55 4 74 -9 q 32 40 36 18 q 28 83 28 61 l 28 600 q 32 643 28 622 q 55 678 36 664 q 120 691 74 691 q 184 678 166 691 q 207 643 203 664 q 211 599 211 622 l 211 82 q 207 39 211 60 q 184 4 203 18 q 119 -9 165 -9"},"S":{"ha":542,"x_min":0,"x_max":542,"o":"m 271 -19 q 168 -4 210 -19 q 98 32 125 11 q 57 69 71 52 q 40 90 43 86 q 16 135 20 115 q 22 175 11 155 q 57 219 32 195 q 102 244 80 241 q 146 234 124 246 q 187 199 167 222 q 228 162 211 172 q 267 153 245 153 q 311 160 294 153 q 336 180 328 166 q 344 214 344 193 q 327 240 344 231 q 282 257 310 250 q 221 272 255 264 q 154 295 187 281 q 115 315 134 303 q 80 342 96 327 q 51 380 63 358 q 32 428 39 401 q 26 489 26 455 q 56 598 26 550 q 140 674 87 646 q 262 702 194 702 q 346 694 311 702 q 404 675 381 686 q 438 654 426 664 q 453 642 450 645 q 489 590 486 612 q 465 529 492 569 q 406 480 435 486 q 339 499 377 475 q 323 512 331 505 q 302 526 315 520 q 261 531 288 531 q 241 528 251 531 q 224 518 231 524 q 212 505 217 513 q 208 488 208 497 q 224 456 208 467 q 266 438 240 444 q 325 426 293 432 q 390 410 357 420 q 442 387 417 401 q 486 351 467 373 q 516 296 505 329 q 528 217 528 264 q 503 106 528 152 q 438 34 478 61 q 354 -6 399 6 q 271 -19 310 -19"},"h":{"ha":563,"x_min":0,"x_max":563,"o":"m 118 -9 q 54 4 73 -9 q 32 39 35 18 q 28 82 28 60 l 28 638 q 32 682 28 661 q 55 715 36 702 q 119 728 74 728 q 182 714 164 728 q 205 680 201 701 q 209 637 209 660 l 209 455 q 250 484 224 469 q 309 498 275 498 q 424 464 373 498 q 505 374 475 431 q 535 245 535 317 l 535 81 q 531 38 535 59 q 508 4 527 18 q 444 -9 490 -9 q 380 4 400 -9 q 357 38 361 17 q 353 83 353 59 l 353 246 q 345 284 353 268 q 322 308 337 299 q 286 317 307 317 q 236 300 259 317 q 209 261 213 283 l 209 81 q 205 38 209 59 q 182 4 201 17 q 118 -9 164 -9"},"i":{"ha":251,"x_min":0,"x_max":251,"o":"m 125 -9 q 61 4 80 -9 q 38 39 42 18 q 35 82 35 60 l 35 408 q 39 450 35 430 q 62 484 43 471 q 126 498 81 498 q 190 484 171 498 q 212 450 208 471 q 216 406 216 429 l 216 81 q 212 38 216 59 q 190 4 208 17 q 125 -9 171 -9 m 125 547 q 61 560 80 547 q 38 595 42 574 q 35 638 35 616 q 39 682 35 661 q 62 715 43 702 q 126 728 81 728 q 190 714 171 728 q 212 680 208 701 q 216 637 216 659 q 212 594 216 615 q 190 560 208 573 q 125 547 171 547"},"p":{"ha":541,"x_min":0,"x_max":541,"o":"m 300 3 q 215 23 251 3 q 156 78 179 43 q 122 156 133 112 q 112 249 111 200 q 124 342 113 297 q 159 422 136 387 q 217 478 182 457 q 300 498 252 498 q 386 477 344 498 q 460 420 427 456 q 512 340 493 385 q 531 247 531 295 q 512 152 531 197 q 460 74 493 108 q 386 22 428 41 q 300 3 345 3 m 115 -221 q 52 -208 71 -221 q 30 -175 33 -195 q 26 -133 26 -155 l 26 410 q 30 452 26 432 q 52 486 33 472 q 114 499 70 499 q 172 490 149 499 q 205 460 195 480 l 205 -132 q 202 -174 207 -154 q 179 -208 198 -195 q 115 -221 160 -221 m 276 173 q 312 183 296 173 q 339 210 329 193 q 349 245 349 226 q 340 282 349 265 q 314 308 330 298 q 277 317 297 317 q 240 307 257 317 q 214 281 224 297 q 205 245 205 265 q 215 210 205 226 q 241 183 225 193 q 276 173 257 173"},"t":{"ha":429,"x_min":0,"x_max":429,"o":"m 302 -9 q 210 3 249 -9 q 146 40 171 15 q 108 103 120 65 q 95 192 95 141 l 95 580 q 99 622 95 603 q 122 654 103 642 q 186 667 141 667 q 249 654 230 667 q 272 619 268 640 q 276 576 276 598 l 276 201 q 278 182 276 190 q 282 171 279 175 q 290 165 285 167 q 303 163 295 163 q 350 159 329 163 q 382 138 370 155 q 393 81 393 121 q 379 17 393 36 q 344 -6 365 -2 q 302 -9 323 -9 m 74 493 l 191 493 l 329 498 q 372 494 351 498 q 406 471 392 490 q 419 406 419 452 q 406 345 419 364 q 372 321 392 326 q 328 316 351 316 l 201 319 l 70 319 q 23 341 36 321 q 10 407 10 361 q 26 472 10 450 q 74 493 42 493"}},"familyName":"Fredoka","ascender":974,"descender":-236,"underlinePosition":-100,"underlineThickness":50,"boundingBox":{"yMin":-236,"xMin":0,"yMax":974,"xMax":1000},"resolution":1000,"original_font_information":{"copyright":"Copyright 2016 The Fredoka Project Authors. SIL Open Font License 1.1"},"cssFontWeight":"bold","cssFontStyle":"normal","lineHeight":1210};
 const cv = document.getElementById('holo-3d');
-if (cv) { try { init(); } catch (e) { cv.remove(); } }
+// Built when the Apps page is first opened, so it never competes with the home page's animation.
+if (cv) { const first = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; first.disconnect(); try { init(); } catch (e) { cv.remove(); } }); first.observe(cv.parentElement); }
 function init() {
   const frame = cv.parentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -2346,7 +2356,7 @@ function init() {
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
   camera.position.set(0, 0, 110);
   const font = new FontLoader().parse(FONT);
-  const SIZE = 16, OPTS = { depth: 2, curveSegments: 20, bevelEnabled: true, bevelThickness: 4.6, bevelSize: 2.2, bevelSegments: 22 };
+  const SIZE = 16, OPTS = { depth: 2, curveSegments: 14, bevelEnabled: true, bevelThickness: 4.6, bevelSize: 2.2, bevelSegments: 14 };
   const mat = new THREE.MeshPhysicalMaterial({ color: 0xff9f86, metalness: 0.42, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04,
     iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [220, 900], envMapIntensity: 1.7, sheen: 0.7, sheenColor: new THREE.Color(0xffb3d1) });
   // Letters built one by one so the puffy edges get room to breathe.
@@ -2415,7 +2425,7 @@ function init() {
   let W = 0, H = 0;
   function resize() {
     W = frame.clientWidth; H = frame.clientHeight; if (!W || !H) return false;
-    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * H)))); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(15)), visW = visH * camera.aspect;
     const phone = W < 760, s = Math.min(1.25, (visW * (phone ? 0.72 : 0.42)) / gw);
     orbit.tilt = phone; orbit.k = phone ? 1.35 : 1.1; const pad = 5.5 * orbit.k + 4;
