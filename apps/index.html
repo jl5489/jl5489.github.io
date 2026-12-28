@@ -1158,10 +1158,11 @@ body[data-view="certificates"] .cert-year { font-weight: 600; }
   --ink: var(--on-dark); --ink-2: var(--on-dark-2); --muted: var(--on-dark-muted);
   --rule: var(--on-dark-rule); --rule-2: var(--on-dark-rule-2); --focus: var(--accent-hi); --accent-ink: var(--accent-hi);
 }
-.ch-stride { --ch-bg: radial-gradient(75% 55% at 50% 50%, oklch(40% 0.12 262) 0%, oklch(19% 0.06 265) 100%); }
+.ch-stride { --ch-bg: linear-gradient(180deg, oklch(93% 0.06 78) 0%, oklch(86% 0.11 62) 100%); }
 .ch-kira { --ch-bg: radial-gradient(75% 55% at 50% 48%, oklch(41% 0.135 18) 0%, oklch(23% 0.08 16) 100%); }
 .ch-mj { --ch-bg: radial-gradient(75% 60% at 50% 50%, oklch(43% 0.085 162) 0%, oklch(22% 0.045 165) 100%); }
-.ch-chibi { --ch-bg: linear-gradient(180deg, oklch(93% 0.06 78) 0%, oklch(86% 0.11 62) 100%); --accent-ink: oklch(42% 0.15 36); --muted: oklch(38% 0.03 50); }
+.ch-chibi { --ch-bg: linear-gradient(180deg, oklch(93% 0.04 310) 0%, oklch(84% 0.085 305) 100%); }
+.ch:not(.ch-dark) { --accent-ink: oklch(42% 0.15 36); --muted: oklch(38% 0.03 50); }
 .ch-head { display: grid; gap: var(--space-lg); }
 .ch h3 { font-size: clamp(4.6rem, 10.5vw, 8.6rem); line-height: 0.82; white-space: nowrap; letter-spacing: -0.005em; }
 .ch h3 small { display: block; margin-top: 1em; font: 500 clamp(1rem, 1.3vw, 1.25rem) / 1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
@@ -1359,7 +1360,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 })();
 </script>
   <section class="chapters" aria-label="Apps">
-    <article class="ch ch-stride ch-dark" aria-labelledby="stride-title">
+    <article class="ch ch-stride" aria-labelledby="stride-title">
       <div class="wrap">
         <header class="ch-head">
           <div class="proj-top">
