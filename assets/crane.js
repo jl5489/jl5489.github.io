@@ -6,7 +6,7 @@
 import * as T from 'three';
 
 // What the scene is doing right now, for sound.js: progress, direction, length in seconds. The music sets rate, to keep the picture on the beat.
-export const show={ready:false,m:0,dir:0,sec:18,rate:1,on:null};
+export const show={ready:false,m:0,dir:0,sec:0,rate:1,on:null};
 
 const canvas=document.getElementById('scene'),hero=canvas.parentElement,go=document.getElementById('fold');
 const TAU=Math.PI*2,{sin,cos,random:rnd,floor,abs,sqrt,pow,min,max,hypot,exp}=Math;
@@ -223,10 +223,13 @@ const q0=new T.Quaternion,q1=new T.Quaternion,qa=new T.Quaternion,E3=new T.Euler
 M4.makeBasis(new T.Vector3(dx,dy,0),new T.Vector3(0,0,1),new T.Vector3(dy,-dx,0));q0.setFromRotationMatrix(M4);
 const P=new T.Vector3,ONE=new T.Vector3(1,1,1),cur=K0.map(a=>[...a]);
 function flapWing(p,s,w,open,t,y0){if(abs(p[2])<.21)return p;const r=abs(p[2])-.2,a=lerp(-1.28,.16+.34*sin(w-r*.42),open),d=p[1]-y0,bow=open*.03*r*r*sin(w-1.3);p[2]=s*(.2+r*cos(a)-d*sin(a));p[1]=y0+r*sin(a)+d*cos(a)+bow;return p}
+// Timing shared with the music: the lift is at 15.83 s, a beat is .4947 s. The flash as the wings open lands on the lift,
+// the wings are at the top of their stroke there, and every stroke after it takes six beats.
+const FOLD=.57,FLASH=.775,LIFT=15.83,DUR=LIFT/(FOLD+FLASH*(1-FOLD)),FLAP=TAU/(6*LIFT/32);
 const YAW=-.56;let wideView=true;const p2x=p=>abs(p[0]);let flapT=0;
 const off=new T.Vector3,hist=[at(1,3),at(3,3),at(2,3)],tip=new T.Vector3;let F=0,age=0,fresh=true,bank=0;
 function pose(m,t,dt){const f1=i=>ss(.25+i*.018,.47+i*.018,m),f2=i=>ss(.47+i*.02,.71+i*.02,m),open=ss(.69,.84,m),live=ss(.78,.97,m);
-  flapT+=dt*lerp(2.6,2.15,live);const w=flapT;
+  flapT+=dt*FLAP;const w=flapT;
   for(let v=0;v<45;v++){const c=v<5?-1:floor((v-5)/10),d=c<0?0:[2.4,0,1.2,.6][c],a=f1(d),b=f2(d);let k2=[...K2[v]];if(c===1||c===3)flapWing(k2,c===1?-1:1,w,open,t,.06);
     if(c===0)k2[1]+=sin(w-1.1)*.045*live*max(0,p2x(k2)-.5);if(c===2)k2[1]-=sin(w-.6)*.05*live*max(0,p2x(k2)-.5);
     const lift=sin(Math.PI*a)*.22*(c===1||c===3?1:.6)*(1-b);let q=mix3(K0[v],K1[v],a);if(c>=0)q[1]+=lift;cur[v]=mix3(q,k2,b)}
@@ -240,7 +243,7 @@ function pose(m,t,dt){const f1=i=>ss(.25+i*.018,.47+i*.018,m),f2=i=>ss(.47+i*.02
   P.set(off.x*live,y+off.y*live,off.z*live);U.G.value.compose(P,qa,ONE);
   if(live<.02)fresh=true;age+=dt;const push=age>=.12;if(push)age%=.12;
   for(let k=0;k<3;k++){tip.set(...cur[hist[k]]).applyMatrix4(U.G.value);const o=(NT*3+k*TR)*4;if(fresh)for(let i=0;i<TR;i++)VT.set([tip.x,tip.y,tip.z],o+i*4);else if(push)VT.copyWithin(o+4,o,o+(TR-1)*4);VT.set([tip.x,tip.y,tip.z],o)}if(live>.02)fresh=false;U.age.value=age;vtex.needsUpdate=true;
-  U.m.value=m;U.live.value=live;U.wave.value=1-ss(.10,.32,m);U.burst.value=exp(-(((m-.775)/.045)**2));return live}
+  U.m.value=m;U.live.value=live;U.wave.value=1-ss(.10,.32,m);U.burst.value=exp(-(((m-FLASH)/.045)**2));return live}
 
 /* ---------- renderer ---------- */
 let R;try{R=new T.WebGLRenderer({canvas,powerPreference:'high-performance'})}catch(e){R=null;canvas.remove();go.hidden=true}
@@ -250,7 +253,7 @@ const Q=new T.Quaternion,E4=new T.Euler,H0=new T.Vector3;const cam=new T.Perspec
 let VW,VH,prNow,wide,q=1,pr=1,scene,refl,sea,dn=[],us=[];
 const pass=(mat,to)=>{quad.material=mat;R.setRenderTarget(to);R.render(SF,ortho)};
 function size(){const cw=hero.clientWidth,ch=hero.clientHeight;if(!cw||!ch)return;pr=min(devicePixelRatio||1,1.75,sqrt((small?1.0e6:2.3e6)/(cw*ch)))*q;if(cw===VW&&ch===VH&&prNow===pr)return;VW=cw;VH=ch;prNow=pr;wide=wideView=VW>VH*1.05;R.setPixelRatio(pr);R.setSize(VW,VH,false);for(const r of[scene,refl,sea,...dn,...us])r?.dispose();const w=VW*pr,h=VH*pr;scene=rt(w,h,true);refl=rt(w/2,h/2,true);sea=rt(w*.6,h*.6);dn=[];us=[];for(let i=1;i<=6;i++){dn.push(rt(w/2**i,h/2**i));if(i<6)us.push(rt(w/2**i,h/2**i))}cam.aspect=VW/VH}
-let m=0,dir=0,intro=0,lastBeat=0,hit=0;const DUR=18,FOLD=.57,t=()=>U.t.value;
+let m=0,dir=0,intro=0,lastBeat=0,hit=0;const t=()=>U.t.value;
 const busy=()=>dir!==0;
 function label(){go.textContent=(dir?dir<0:m<.5)?'Automate it':'Start over';go.setAttribute('aria-disabled',busy())}
 function flip(){if(busy())return;if(still){m=m<.5?1:0;label();for(let i=0;i<60;i++)paint(.05,true);paint(0);return}dir=m<.5?1:-1;hit=0;label();ripple(0,0,t(),.7)}
@@ -277,7 +280,8 @@ const figure=(to,flipY,gain)=>{U.flip.value=flipY;U.gain.value=gain*(small?1.35:
   const own=N-AIR,lit=U.intro.value>0,half=flipY<0;if(half)U.gain.value*=1.8;g.setDrawRange(0,AIR+(lit?floor(own*(half?.5:1)):0));U.veil.value=1;dustMat.depthFunc=T.LessEqualDepth;R.render(SD,cam);
   if(!half&&lit&&U.live.value<.98){U.veil.value=lerp(.16,0,U.live.value);dustMat.depthFunc=T.GreaterDepth;R.render(SD,cam)}};
 function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1:min(1,intro+dt/2.6);DU.wakeUp.value=ss(0,1,intro);
-  if(dir){m=clamp(m+dir*dt/(dir>0?DUR/show.rate:DUR*.55));if(dir>0&&!hit&&m>FOLD+.76*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
+  if(dir){m=clamp(m+dir*dt/(dir>0?DUR/show.rate:DUR*.55));if(dir>0&&!hit&&m>=FOLD+FLASH*(1-FOLD)){hit=1;ripple(0,0,now,2.4)}if(m===0||m===1){dir=0;label()}}
+  if(dir>0)flapT=Math.PI/2+.8+(m*DUR-LIFT)*FLAP;
   const f=clamp((m-FOLD)/(1-FOLD)),live=pose(f,now,dt);U.intro.value=ss(.35,.49,m);desk.visible=m<.6;if(desk.visible){Q.setFromEuler(E4.set(sin(now*.43)*.035,-.34+sin(now*.31)*.10,sin(now*.37)*.02));mess(m,now,H0.set(0,3+sin(now*.6)*.08,0),Q)}const beat=floor((flapT-1.2)/TAU);if(beat!==lastBeat){lastBeat=beat;if(live>.6)ripple(P.x,P.z,now,.8)}
   ctl.az+=(ctl.taz-ctl.az)*e;ctl.el+=(ctl.tel-ctl.el)*e;
   const pile=1-ss(.10,.50,m),s=ss(.12,.95,f),mid=sin(Math.PI*ss(.15,.8,f)),az=ctl.az+sin(now*.11)*.07+mid*.34+s*.06-pile*.35,el=.035+ctl.el+.09*s+mid*.05+pile*.13,Dn=lerp(lerp(lerp(13.4,16.2,pile),wide?15.5:13.4,s),10.8,mid*.8)*(wide?1:lerp(lerp(1.52,1.80,pile),2.0,s)),fol=(wide?.6:.85)*live,ty=lerp(lerp(2.75,2.15,pile),2.95,s);
@@ -290,7 +294,7 @@ function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1
   let a=scene;for(const d of dn){down.uniforms.a.value=a.texture;down.uniforms.px.value.set(1/a.width,1/a.height);pass(down,d);a=d}
   for(let i=4;i>=0;i--){up.uniforms.a.value=a.texture;up.uniforms.b.value=dn[i].texture;up.uniforms.px.value.set(1/a.width,1/a.height);pass(up,us[i]);a=us[i]}
   post.uniforms.a.value=scene.texture;post.uniforms.b.value=us[0].texture;pass(post,null)}
-size();label();if(still)U.t.value=3;else show.ready=true;
+size();label();if(still)U.t.value=3;else show.ready=true;show.sec=DUR;
 addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(still)paint(0)},100)});
 // Draw only while the hero is on screen. Every 40 frames look at the typical frame: if it misses 60 a second, draw fewer pixels;
 // if that does not help (a 30 Hz screen, a busy phone), go back and leave it.

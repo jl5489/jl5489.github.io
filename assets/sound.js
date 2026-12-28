@@ -29,7 +29,7 @@ if (button && Ctx && show.ready) {
     else if (dir !== was) { if (dir > 0) { play(m * sec); open(true); } else if (dir < 0) open(false); }
     was = dir;
     // Picture and music share one clock: the picture leans a little to stay on the beat.
-    if (dir > 0) { const off = ctx.currentTime - voice.zero - m * sec; if (Math.abs(off) > 1.5) play(m * sec); show.rate = Math.min(1.6, Math.max(0.7, 1 + off * 1.5)); } else show.rate = 1;
+    if (dir > 0) { const off = ctx.currentTime - (ctx.outputLatency || 0) - voice.zero - m * sec; if (Math.abs(off) > 1.5) play(m * sec); show.rate = Math.min(1.6, Math.max(0.7, 1 + off * 1.5)); } else show.rate = 1;
   };
   const apply = () => {
     if (!ctx) return;
