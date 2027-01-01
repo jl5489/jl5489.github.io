@@ -1226,17 +1226,46 @@ img.is-coming { opacity: 0; }
 .linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; transition: background-size 0.25s ease-out; }
 .linea-meter span { min-width: 7.5em; font-variant-numeric: tabular-nums; }
 .icon-linea { background: oklch(96% 0.02 85); }
-.linea-film { position: relative; aspect-ratio: 16 / 9; margin-top: var(--space-lg); border-radius: 18px; overflow: clip; background: oklch(18% 0.05 290); }
-.linea-film :is(video, button, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.linea-film button { padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
-.linea-film.is-on button { opacity: 0; visibility: hidden; }
-.linea-film button:focus-visible { outline-offset: -6px; outline-color: oklch(96% 0.02 85); }
-.linea-film span { position: absolute; left: clamp(0.75rem, 2.4vw, 1.75rem); bottom: clamp(0.75rem, 2.4vw, 1.75rem); display: flex; align-items: center; gap: 0.6em; padding: 0.85rem 1.25rem 0.85rem 1rem; border-radius: var(--radius-pill); background: oklch(96% 0.02 85); color: oklch(24% 0.03 300); font: 600 var(--text-small) / 1 var(--font-body); }
-.linea-film small { font: inherit; font-weight: 400; opacity: 0.72; }
-.linea-film svg { width: 1.1em; height: 1.1em; }
-@media (max-width: 599px) { .linea-film span { padding: 0.6rem 0.95rem 0.6rem 0.75rem; } .linea-film small { display: none; } }
-.linea-film img { transition: transform 0.6s var(--ease-out); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .linea-film button:hover img { transform: scale(1.02); } }
+.film { position: relative; aspect-ratio: 16 / 9; isolation: isolate; margin-top: var(--space-lg); border-radius: 18px; overflow: clip; background: oklch(18% 0.05 290); }
+.film :is(video, button, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.film button { padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
+.film.is-on button { opacity: 0; visibility: hidden; }
+.film button:focus-visible { outline-offset: -6px; outline-color: oklch(96% 0.02 85); }
+.film span { position: absolute; left: clamp(0.75rem, 2.4vw, 1.75rem); bottom: clamp(0.75rem, 2.4vw, 1.75rem); display: flex; align-items: center; gap: 0.6em; padding: 0.85rem 1.25rem 0.85rem 1rem; border-radius: var(--radius-pill); background: oklch(96% 0.02 85); color: oklch(24% 0.03 300); font: 600 var(--text-small) / 1 var(--font-body); }
+.film small { font: inherit; font-weight: 400; opacity: 0.72; }
+.film svg { width: 1.1em; height: 1.1em; }
+.ch-kira .film { aspect-ratio: 9 / 16; margin-top: 0; background: oklch(97.5% 0.005 85); box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.16), 0 40px 70px -24px oklch(0% 0 0 / 0.7); }
+.ch-kira .film span { left: 50%; bottom: 3.2%; translate: -50% 0; padding: 0.65rem 1rem 0.65rem 0.8rem; white-space: nowrap; background: oklch(30% 0.11 18); color: oklch(97% 0.01 85); }
+@media (max-width: 599px) { .film span { padding: 0.6rem 0.95rem 0.6rem 0.75rem; } .film small { display: none; } }
+.film img { transition: transform 0.6s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .film button:hover img { transform: scale(1.02); } }
+
+/* Kira's deck: one picture is big, the rest wait beside it. Sizes and places come from the script; only translate, scale and brightness move. */
+.show.deck { display: flex; gap: var(--space-lg); position: relative; height: var(--h, 560px); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.deck > * { box-sizing: border-box; flex: none; position: absolute; left: 0; top: 0; height: 100%; width: var(--w); margin: 0; scale: var(--s, 1); translate: var(--x, 0) 0; transform-origin: 0 50%; will-change: translate, scale; transition: translate 0.55s var(--ease-out), scale 0.55s var(--ease-out), filter 0.4s ease; }
+.deck *, .deck > * { touch-action: pan-y; }
+.deck input { user-select: text; -webkit-user-select: text; }
+.deck:not(.is-live) > *, .deck.is-held > * { transition: none; }
+.deck > [inert] { filter: brightness(0.78); }
+.deck.is-over > [inert] { cursor: pointer; }
+.deck .shot { display: block; }
+.ch .deck .shot img { height: 100%; aspect-ratio: auto; object-fit: cover; object-position: top; pointer-events: none; }
+.ch .deck .stage.kira { padding: 1.35rem; grid-template-rows: max-content 1fr; gap: var(--space-md); overflow: hidden auto; scrollbar-width: thin; min-height: 0; }
+.deck .tabs { gap: var(--space-md); }
+.deck .notif { padding: 0.8rem 0.9rem; }
+.deck .notif-row { flex-wrap: nowrap; gap: var(--space-sm); }
+.deck .notif-parse { gap: 0.2rem var(--space-sm); }
+.deck .notif-act { flex: none; }
+.deck .panel { align-content: start; }
+.deck .scan { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); align-content: start; }
+.deck .receipt { max-width: 15rem; }
+.deck .scan-out td { padding: 0.28rem 0; }
+.deck-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); margin-block: var(--space-xl) var(--space-lg); }
+.deck-nav button { font: 500 var(--text-small) / 1 var(--font-body); color: var(--ink); background: transparent; border: 1px solid oklch(100% 0 0 / 0.3); border-radius: var(--radius-pill); padding: 0.85rem 1.15rem; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.deck-nav button:hover { border-color: oklch(100% 0 0 / 0.75); }
+.deck-nav button[aria-pressed="true"] { background: oklch(97% 0.01 85); border-color: transparent; color: oklch(28% 0.1 18); }
+@media (max-width: 599px) { .deck-nav button { padding: 0.75rem 0.9rem; } }
+@media (prefers-reduced-motion: reduce) { .deck > * { transition: none; } }
 
 .pet-side { display: grid; gap: var(--space-lg); align-content: space-between; }
 .pet-share { justify-self: start; }
@@ -1250,7 +1279,6 @@ img.is-coming { opacity: 0; }
   .ch-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); }
   .ch-head .proj-top { grid-column: 1 / -1; }
   .ch-stride .show { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; }
-  .ch-kira .show { grid-template-columns: 1fr 2.3fr 1fr; gap: var(--space-2xl); }
   .ch-chibi .show { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: stretch; }
   .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-xl); }
   .facts > div { border-bottom: 0; }
@@ -1266,7 +1294,7 @@ img.is-coming { opacity: 0; }
   .ch h3 { font-size: clamp(3.8rem, 18.5vw, 6rem); }
   .ch-stride .vid { width: 100%; max-width: 24rem; justify-self: center; }
   .show { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); }
-  .show > :is(.vid, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
+  .show > :is(.vid, .film, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
   .show > .pet-side { order: 0; }
   .ch .linea-stage { aspect-ratio: 4 / 3; }
 }
@@ -1277,7 +1305,7 @@ img.is-coming { opacity: 0; }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes ch-square { from { transform: perspective(1400px) translate3d(var(--fx, 0), var(--fy, 0), var(--fz, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg)); } }
     .show { view-timeline: --show block; }
-    .show > :is(.shot, .vid, .stage, .pet-side), .ch-mj .hand:not(.is-win) .tile {
+    .show:not(.deck) > :is(.shot, .vid, .stage, .pet-side), .ch-mj .hand:not(.is-win) .tile {
       animation: ch-square auto cubic-bezier(0.45, 0.05, 0.3, 1) backwards; animation-timeline: --show; animation-range: entry 25% cover 54%;
     }
     .show > :nth-child(1) { --fx: -26%; --fy: 170px; --fz: 120px; --rx: 24deg; --ry: 48deg; --rz: -24deg; }
@@ -1285,8 +1313,6 @@ img.is-coming { opacity: 0; }
     .show > :nth-child(3) { --fy: 120px; --fz: -160px; --rx: 38deg; --rz: -7deg; }
     .show > :nth-child(4) { --fx: -22%; --fy: -70px; --fz: -220px; --rx: 14deg; --ry: 40deg; --rz: -17deg; }
     .show > :nth-child(5) { --fx: 28%; --fy: 190px; --fz: 140px; --rx: 22deg; --ry: -50deg; --rz: 26deg; }
-    .ch-kira .show > :nth-child(2) { --fx: 0; --fy: 110px; --fz: -260px; --rx: 34deg; --ry: 0deg; --rz: 4deg; }
-    .ch-kira .show > :nth-child(3) { --fx: 24%; --fy: 60px; --fz: 100px; --rx: 18deg; --ry: -46deg; --rz: 20deg; }
     .ch-linea .show > .stage { --fx: 0; --fy: 80px; --fz: -160px; --rx: 34deg; --ry: 0deg; --rz: -3deg; }
     .ch-mj .show > .stage { --fx: 0; --fy: 60px; --fz: -120px; --rx: 46deg; --ry: 0deg; --rz: 0deg; }
     .ch-chibi .show > .stage { --fx: -8%; --fy: 80px; --fz: -80px; --rx: 20deg; --ry: 26deg; --rz: -6deg; }
@@ -1301,7 +1327,7 @@ img.is-coming { opacity: 0; }
     .ch-mj .tile:nth-child(2) { --rz: 38deg; --fy: 40px; }
     .ch-mj .tile:nth-child(3) { --rz: 118deg; --fx: 60%; }
     @media (max-width: 899px) {
-      .show > :is(.shot, .vid, .stage, .pet-side) { animation-timeline: view(); animation-range: entry 10% cover 46%; }
+      .show:not(.deck) > :is(.shot, .vid, .stage, .pet-side) { animation-timeline: view(); animation-range: entry 10% cover 46%; }
       .show > :nth-child(n) { --fz: -60px; }
     }
   }
@@ -1463,7 +1489,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
               <img class="proj-icon" src="/assets/img/kira-icon.webp" alt="" width="44" height="44" loading="lazy">
               <div><span class="label">PWA · Android · Vanilla JS · Capacitor</span></div>
             </div>
-          <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.3.2</small></h3>
+          <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.7.12</small></h3>
           <div class="ch-intro">
             <p>An ad-free money manager that mostly keeps itself. Pay with Touch 'n Go or your bank app and the payment is already waiting to be confirmed. <em>Kira</em> means "to count" in Malay; <span lang="zh-Hans">记啦</span> means "logged it!"</p>
             <div class="proj-links">
@@ -1471,8 +1497,12 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
             </div>
           </div>
         </header>
-        <div class="show">
-          <figure class="shot"><img src="/assets/img/kira-notifications.webp" alt="Kira's Payments from notifications sheet listing five payments from GXBank and MAE, each with record, edit and ignore buttons. Names and amounts blurred." width="420" height="863" loading="lazy"><figcaption class="label">Payments to confirm</figcaption></figure>
+        <div class="show deck" id="kira-deck">
+          <div class="film">
+            <video src="/kira-film.mp4" preload="none" playsinline tabindex="-1" aria-label="Kira film: log a payment by typing, speaking, snapping a receipt or tapping a notification, then see what is safe to spend"></video>
+            <button type="button"><img src="/assets/img/kira-film-poster.webp" alt="" width="720" height="1280" loading="lazy">
+              <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Watch the film <small>0:31</small></span></button>
+          </div>
           <div class="stage kira">
               <div class="tabs" role="tablist" aria-label="Kira features">
                 <button type="button" role="tab" id="kt-auto" aria-controls="kp-auto" aria-selected="true">Auto-log</button>
@@ -1525,9 +1555,16 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
                 </div>
               </div>
             </div>
-          <figure class="shot"><img src="/assets/img/kira-review-receipt.webp" alt="Kira's Review receipt sheet: two items read from a bakery receipt, service charge, tax and rounding fields, and a Save RM 10.40 button. Account balance blurred." width="420" height="863" loading="lazy"><figcaption class="label">Receipt review</figcaption></figure>
+          <figure class="shot"><img src="/assets/img/kira-notifications.webp" alt="Kira's Payments from notifications sheet listing five payments from GXBank and MAE, each with record, edit and ignore buttons. Names and amounts blurred." width="420" height="863" loading="lazy" draggable="false"></figure>
+          <figure class="shot"><img src="/assets/img/kira-review-receipt.webp" alt="Kira's Review receipt sheet: two items read from a bakery receipt, service charge, tax and rounding fields, and a Save RM 10.40 button. Account balance blurred." width="420" height="863" loading="lazy" draggable="false"></figure>
         </div>
-        <p class="demo-note">The panel with the tabs works: try it with sample data. The other two are the same features in the real app, from my own phone.</p>
+        <div class="deck-nav" id="kira-nav" role="group" aria-label="Show larger">
+          <button type="button" aria-pressed="true">Film</button>
+          <button type="button" aria-pressed="false">Try it</button>
+          <button type="button" aria-pressed="false">Payments</button>
+          <button type="button" aria-pressed="false">Receipt</button>
+        </div>
+        <p class="demo-note">Swipe, or pick one to see it larger. "Try it" works with sample data; the two screens are the real app on my own phone. Every amount in the film is made up.</p>
         <dl class="facts">
               <div><dt class="label">Auto-log</dt><dd>Reads payment alerts from Malaysian bank apps, e-wallets and bank SMS on Android. Nothing is saved until you tap ✓.</dd></div>
               <div><dt class="label">Scan</dt><dd>Receipts and history screenshots read on the phone with ML Kit, in English, Malay and Chinese. Nothing is uploaded.</dd></div>
@@ -1563,7 +1600,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
             <div class="linea-meter"><i id="linea-meter" aria-hidden="true"></i><span class="label" id="linea-pct" role="status">0% coloured</span></div>
             <button type="button" id="linea-fill">Colour it all</button>
           </div>
-          <div class="linea-film" id="linea-film">
+          <div class="film">
             <video src="/linea/docs/linea-trailer.mp4" preload="none" playsinline tabindex="-1" aria-label="LINEA trailer: a pencil-drawn street turns to colour, then into a map, a shadow play and a neon city"></video>
             <button type="button"><img src="/assets/img/linea-trailer-poster.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
               <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Watch the trailer <small>0:21, with sound</small></span></button>
@@ -2370,19 +2407,95 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
-/* LINEA trailer: nothing downloads until it is asked for; it pauses off screen and goes back to its cover at the end */
+/* Kira's deck: the chosen picture is full size and the others stand smaller beside it. Click, swipe, or use the buttons. */
 (function () {
-  var film = document.getElementById('linea-film'); if (!film) return;
-  var v = film.querySelector('video'), b = film.querySelector('button');
-  function cover() { film.classList.remove('is-on'); v.controls = false; v.tabIndex = -1; }
-  v.volume = 0.6;
-  b.addEventListener('click', function () {
-    film.classList.add('is-on'); v.controls = true; v.tabIndex = 0; v.focus({ preventScroll: true });
-    var p = v.play(); if (p) p.catch(function () { if (v.error) cover(); });
+  var deck = document.getElementById('kira-deck'), nav = document.getElementById('kira-nav'); if (!deck) return;
+  var items = Array.prototype.slice.call(deck.children), tabs = Array.prototype.slice.call(nav.children), now = 0, C = 0, off = 0, span = 0, at = [];
+  var RATIO = [0.5625, 0.68, 0.4867, 0.4867];
+  function place(drag) {
+    var small = C < 900, S = small ? 0.84 : 0.68, H = Math.round(small ? Math.min(620, C * 0.9 / 0.5625) : Math.max(520, Math.min(660, C * 0.54, innerHeight * 0.84)));
+    var w = RATIO.map(function (q) { return Math.min(Math.round(H * q), Math.round(C * 0.94)); });
+    var sum = w.reduce(function (t, v, i) { return t + v * (i === now ? 1 : S); }, 0), gap = small ? 16 : Math.max(18, Math.min(64, (C - sum) / 3)), x = 0;
+    at = w.map(function (v, i) { var a = [x, v * (i === now ? 1 : S)]; x += a[1] + gap; return a; });
+    span = x - gap;
+    /* Everything fits: one centred row. Otherwise the chosen one is centred, with no empty space at either end. */
+    off = span <= C ? (C - span) / 2 : Math.max(C - span, Math.min(0, C / 2 - at[now][0] - at[now][1] / 2));
+    deck.style.setProperty('--h', H + 'px');
+    items.forEach(function (el, i) {
+      el.style.setProperty('--w', w[i] + 'px'); el.style.setProperty('--s', i === now ? 1 : S); el.style.setProperty('--x', at[i][0] + off + (drag || 0) + 'px');
+    });
+  }
+  function pick(i) {
+    i = Math.max(0, Math.min(items.length - 1, i));
+    if (i !== now) { var v = items[now].querySelector('video'); if (v) v.pause(); }
+    now = i;
+    items.forEach(function (el, n) { el.inert = n !== now; });
+    tabs.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === now)); });
+    place();
+  }
+  function under(e) {
+    var x = e.clientX - deck.getBoundingClientRect().left - off;
+    for (var i = 0; i < at.length; i++) if (x >= at[i][0] && x <= at[i][0] + at[i][1]) return i;
+    return -1;
+  }
+  nav.addEventListener('click', function (e) { var i = tabs.indexOf(e.target.closest('button')); if (i >= 0) pick(i); });
+  var from = null, moved = false;
+  deck.addEventListener('pointerdown', function (e) {
+    moved = false; from = e.button || e.target.closest('input, .film.is-on') ? null : { x: e.clientX, id: e.pointerId };
   });
-  v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
-  new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
-  window.addEventListener('hashchange', function () { v.pause(); });
+  deck.addEventListener('pointermove', function (e) {
+    if (!from) { if (e.pointerType === 'mouse') { var i = under(e); deck.classList.toggle('is-over', i >= 0 && i !== now); } return; }
+    var d = e.clientX - from.x;
+    if (!moved && Math.abs(d) < 8) return;
+    if (!moved) { moved = true; deck.classList.add('is-held'); deck.setPointerCapture(from.id); }
+    place((d > 0 ? now === 0 : now === items.length - 1) ? d * 0.25 : d * 0.8);
+  });
+  function drop(e) {
+    if (!from) return;
+    var d = e.clientX - from.x; from = null;
+    if (!moved) return;
+    deck.classList.remove('is-held'); deck.getBoundingClientRect();
+    pick(e.type === 'pointerup' && Math.abs(d) > 40 ? now + (d < 0 ? 1 : -1) : now);
+  }
+  deck.addEventListener('pointerup', drop); deck.addEventListener('pointercancel', drop);
+  deck.addEventListener('click', function (e) {
+    if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
+    var i = under(e); if (i >= 0 && i !== now && !items[now].contains(e.target)) pick(i);
+  }, true);
+  var calm = 0;
+  deck.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) < 12 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return;
+    e.preventDefault(); if (e.timeStamp < calm) return;
+    calm = e.timeStamp + 650; pick(now + (e.deltaX > 0 ? 1 : -1));
+  }, { passive: false });
+  function fit() {
+    if (!deck.clientWidth || (C === deck.clientWidth && fit.h === innerHeight)) return;
+    /* A phone's address bar changes the height while scrolling; only a new width matters there */
+    if (C === deck.clientWidth && C < 900) return;
+    C = deck.clientWidth; fit.h = innerHeight; deck.classList.remove('is-live'); pick(now); deck.getBoundingClientRect(); deck.classList.add('is-live');
+  }
+  new ResizeObserver(fit).observe(deck); window.addEventListener('resize', fit); fit();
+})();
+</script>
+
+<script>
+/* App films: nothing downloads until one is asked for; it pauses off screen or when another starts, and goes back to its cover at the end */
+(function () {
+  var films = document.querySelectorAll('.film'), all = document.querySelectorAll('.film video');
+  function hush(but) { Array.prototype.forEach.call(all, function (o) { if (o !== but) o.pause(); }); }
+  Array.prototype.forEach.call(films, function (film) {
+    var v = film.querySelector('video'), b = film.querySelector('button');
+    function cover() { film.classList.remove('is-on'); v.controls = false; v.tabIndex = -1; }
+    v.volume = 0.6;
+    b.addEventListener('click', function () {
+      film.classList.add('is-on'); v.controls = true; v.tabIndex = 0; v.focus({ preventScroll: true });
+      var p = v.play(); if (p) p.catch(function () { if (v.error) cover(); });
+    });
+    v.addEventListener('play', function () { hush(v); });
+    v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
+    new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
+  });
+  window.addEventListener('hashchange', function () { hush(); });
 })();
 </script>
 

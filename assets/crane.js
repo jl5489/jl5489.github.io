@@ -326,7 +326,7 @@ function paint(dt,skip){U.t.value+=dt;const now=t(),e=1-exp(-dt*4);intro=still?1
   for(let i=4;i>=0;i--){up.uniforms.a.value=a.texture;up.uniforms.b.value=dn[i].texture;up.uniforms.px.value.set(1/a.width,1/a.height);pass(up,us[i]);a=us[i]}
   post.uniforms.a.value=scene.texture;post.uniforms.b.value=us[0].texture;pass(post,null)}
 size();label();if(still)U.t.value=3;else show.ready=true;show.sec=DUR;
-addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(still)paint(0)},100)});
+addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(still&&seen)paint(0)},100)});
 // Draw only while the hero is on screen. Every 40 frames look at the typical frame: if it misses 60 a second, draw fewer pixels;
 // if that does not help (a 30 Hz screen, a busy phone), go back and leave it.
 let rs,raf=0,seen=false,prev=0,step=1/60,ft=[],tried=0,settled=false;
