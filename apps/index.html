@@ -1226,17 +1226,19 @@ img.is-coming { opacity: 0; }
 .linea-meter i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, oklch(66% 0.22 12), oklch(80% 0.17 80) 50%, oklch(70% 0.13 225)) 0 0 / 100% 100% no-repeat, oklch(82% 0.03 80); background-size: var(--p, 0%) 100%, auto; transition: background-size 0.25s ease-out; }
 .linea-meter span { min-width: 7.5em; font-variant-numeric: tabular-nums; }
 .icon-linea { background: oklch(96% 0.02 85); }
-.linea-film { position: relative; aspect-ratio: 16 / 9; margin-top: var(--space-lg); border-radius: 18px; overflow: clip; background: oklch(18% 0.05 290); }
-.linea-film :is(video, button, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.linea-film button { padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
-.linea-film.is-on button { opacity: 0; visibility: hidden; }
-.linea-film button:focus-visible { outline-offset: -6px; outline-color: oklch(96% 0.02 85); }
-.linea-film span { position: absolute; left: clamp(0.75rem, 2.4vw, 1.75rem); bottom: clamp(0.75rem, 2.4vw, 1.75rem); display: flex; align-items: center; gap: 0.6em; padding: 0.85rem 1.25rem 0.85rem 1rem; border-radius: var(--radius-pill); background: oklch(96% 0.02 85); color: oklch(24% 0.03 300); font: 600 var(--text-small) / 1 var(--font-body); }
-.linea-film small { font: inherit; font-weight: 400; opacity: 0.72; }
-.linea-film svg { width: 1.1em; height: 1.1em; }
-@media (max-width: 599px) { .linea-film span { padding: 0.6rem 0.95rem 0.6rem 0.75rem; } .linea-film small { display: none; } }
-.linea-film img { transition: transform 0.6s var(--ease-out); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .linea-film button:hover img { transform: scale(1.02); } }
+.film { position: relative; aspect-ratio: 16 / 9; isolation: isolate; margin-top: var(--space-lg); border-radius: 18px; overflow: clip; background: oklch(18% 0.05 290); }
+.film :is(video, button, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.film button { padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
+.film.is-on button { opacity: 0; visibility: hidden; }
+.film button:focus-visible { outline-offset: -6px; outline-color: oklch(96% 0.02 85); }
+.film span { position: absolute; left: clamp(0.75rem, 2.4vw, 1.75rem); bottom: clamp(0.75rem, 2.4vw, 1.75rem); display: flex; align-items: center; gap: 0.6em; padding: 0.85rem 1.25rem 0.85rem 1rem; border-radius: var(--radius-pill); background: oklch(96% 0.02 85); color: oklch(24% 0.03 300); font: 600 var(--text-small) / 1 var(--font-body); }
+.film small { font: inherit; font-weight: 400; opacity: 0.72; }
+.film svg { width: 1.1em; height: 1.1em; }
+.ch-kira .film { aspect-ratio: 9 / 16; margin-top: 0; background: oklch(97.5% 0.005 85); box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.16), 0 40px 70px -24px oklch(0% 0 0 / 0.7); }
+.ch-kira .film span { left: 50%; bottom: 3.2%; translate: -50% 0; padding: 0.65rem 1rem 0.65rem 0.8rem; white-space: nowrap; background: oklch(30% 0.11 18); color: oklch(97% 0.01 85); }
+@media (max-width: 599px) { .film span { padding: 0.6rem 0.95rem 0.6rem 0.75rem; } .film small { display: none; } }
+.film img { transition: transform 0.6s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .film button:hover img { transform: scale(1.02); } }
 
 .pet-side { display: grid; gap: var(--space-lg); align-content: space-between; }
 .pet-share { justify-self: start; }
@@ -1250,7 +1252,10 @@ img.is-coming { opacity: 0; }
   .ch-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); }
   .ch-head .proj-top { grid-column: 1 / -1; }
   .ch-stride .show { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; }
-  .ch-kira .show { grid-template-columns: 1fr 2.3fr 1fr; gap: var(--space-2xl); }
+  .ch-kira .show { grid-template-columns: 1fr 1fr 1.5fr 1.5fr 1fr 1fr; gap: var(--space-xl); }
+  .ch-kira .show > .film { grid-column: span 3; width: min(100%, 22rem); justify-self: center; }
+  .ch-kira .show > .stage { grid-column: span 3; }
+  .ch-kira .show > .shot { order: 1; grid-column: span 3; width: 15rem; justify-self: center; }
   .ch-chibi .show { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: stretch; }
   .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-xl); }
   .facts > div { border-bottom: 0; }
@@ -1266,18 +1271,24 @@ img.is-coming { opacity: 0; }
   .ch h3 { font-size: clamp(3.8rem, 18.5vw, 6rem); }
   .ch-stride .vid { width: 100%; max-width: 24rem; justify-self: center; }
   .show { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); }
-  .show > :is(.vid, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
+  .show > :is(.vid, .film, .stage, .pet-side) { grid-column: 1 / -1; order: -1; }
+  .ch-kira .film { width: 100%; max-width: 24rem; justify-self: center; }
   .show > .pet-side { order: 0; }
   .ch .linea-stage { aspect-ratio: 4 / 3; }
 }
 @media (min-width: 600px) and (max-width: 899px) { .ch-stride .show { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (min-width: 1100px) {
+  .ch-kira .show { grid-template-columns: 1.5fr 2.1fr 1fr 1fr; }
+  .ch-kira .show > :is(.film, .stage, .shot) { grid-column: auto; width: auto; justify-self: stretch; }
+}
 
 /* Out of order at first, then everything squares up as you scroll. Browsers without scroll-driven animation, and visitors who ask for less motion, see the finished layout. */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes ch-square { from { transform: perspective(1400px) translate3d(var(--fx, 0), var(--fy, 0), var(--fz, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg)); } }
     .show { view-timeline: --show block; }
-    .show > :is(.shot, .vid, .stage, .pet-side), .ch-mj .hand:not(.is-win) .tile {
+    .show > :is(.shot, .vid, .stage, .pet-side), .ch-kira .film, .ch-mj .hand:not(.is-win) .tile {
       animation: ch-square auto cubic-bezier(0.45, 0.05, 0.3, 1) backwards; animation-timeline: --show; animation-range: entry 25% cover 54%;
     }
     .show > :nth-child(1) { --fx: -26%; --fy: 170px; --fz: 120px; --rx: 24deg; --ry: 48deg; --rz: -24deg; }
@@ -1285,8 +1296,8 @@ img.is-coming { opacity: 0; }
     .show > :nth-child(3) { --fy: 120px; --fz: -160px; --rx: 38deg; --rz: -7deg; }
     .show > :nth-child(4) { --fx: -22%; --fy: -70px; --fz: -220px; --rx: 14deg; --ry: 40deg; --rz: -17deg; }
     .show > :nth-child(5) { --fx: 28%; --fy: 190px; --fz: 140px; --rx: 22deg; --ry: -50deg; --rz: 26deg; }
-    .ch-kira .show > :nth-child(2) { --fx: 0; --fy: 110px; --fz: -260px; --rx: 34deg; --ry: 0deg; --rz: 4deg; }
-    .ch-kira .show > :nth-child(3) { --fx: 24%; --fy: 60px; --fz: 100px; --rx: 18deg; --ry: -46deg; --rz: 20deg; }
+    .ch-kira .show > :nth-child(3) { --fx: 0; --fy: 110px; --fz: -260px; --rx: 34deg; --ry: 0deg; --rz: 4deg; }
+    .ch-kira .show > :nth-child(4) { --fx: 24%; --fy: 60px; --fz: 100px; --rx: 18deg; --ry: -46deg; --rz: 20deg; }
     .ch-linea .show > .stage { --fx: 0; --fy: 80px; --fz: -160px; --rx: 34deg; --ry: 0deg; --rz: -3deg; }
     .ch-mj .show > .stage { --fx: 0; --fy: 60px; --fz: -120px; --rx: 46deg; --ry: 0deg; --rz: 0deg; }
     .ch-chibi .show > .stage { --fx: -8%; --fy: 80px; --fz: -80px; --rx: 20deg; --ry: 26deg; --rz: -6deg; }
@@ -1301,7 +1312,7 @@ img.is-coming { opacity: 0; }
     .ch-mj .tile:nth-child(2) { --rz: 38deg; --fy: 40px; }
     .ch-mj .tile:nth-child(3) { --rz: 118deg; --fx: 60%; }
     @media (max-width: 899px) {
-      .show > :is(.shot, .vid, .stage, .pet-side) { animation-timeline: view(); animation-range: entry 10% cover 46%; }
+      .show > :is(.shot, .vid, .stage, .pet-side), .ch-kira .film { animation-timeline: view(); animation-range: entry 10% cover 46%; }
       .show > :nth-child(n) { --fz: -60px; }
     }
   }
@@ -1463,7 +1474,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
               <img class="proj-icon" src="/assets/img/kira-icon.webp" alt="" width="44" height="44" loading="lazy">
               <div><span class="label">PWA · Android · Vanilla JS · Capacitor</span></div>
             </div>
-          <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.3.2</small></h3>
+          <h3 id="kira-title">Kira <span lang="zh-Hans">记啦</span> <small>v2.7.12</small></h3>
           <div class="ch-intro">
             <p>An ad-free money manager that mostly keeps itself. Pay with Touch 'n Go or your bank app and the payment is already waiting to be confirmed. <em>Kira</em> means "to count" in Malay; <span lang="zh-Hans">记啦</span> means "logged it!"</p>
             <div class="proj-links">
@@ -1472,6 +1483,11 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
           </div>
         </header>
         <div class="show">
+          <div class="film">
+            <video src="/kira-film.mp4" preload="none" playsinline tabindex="-1" aria-label="Kira film: log a payment by typing, speaking, snapping a receipt or tapping a notification, then see what is safe to spend"></video>
+            <button type="button"><img src="/assets/img/kira-film-poster.webp" alt="" width="720" height="1280" loading="lazy">
+              <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Watch the film <small>0:31</small></span></button>
+          </div>
           <figure class="shot"><img src="/assets/img/kira-notifications.webp" alt="Kira's Payments from notifications sheet listing five payments from GXBank and MAE, each with record, edit and ignore buttons. Names and amounts blurred." width="420" height="863" loading="lazy"><figcaption class="label">Payments to confirm</figcaption></figure>
           <div class="stage kira">
               <div class="tabs" role="tablist" aria-label="Kira features">
@@ -1527,7 +1543,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
             </div>
           <figure class="shot"><img src="/assets/img/kira-review-receipt.webp" alt="Kira's Review receipt sheet: two items read from a bakery receipt, service charge, tax and rounding fields, and a Save RM 10.40 button. Account balance blurred." width="420" height="863" loading="lazy"><figcaption class="label">Receipt review</figcaption></figure>
         </div>
-        <p class="demo-note">The panel with the tabs works: try it with sample data. The other two are the same features in the real app, from my own phone.</p>
+        <p class="demo-note">The panel with the tabs works: try it with sample data. The other two are the same features in the real app, from my own phone. Every amount in the film is made up.</p>
         <dl class="facts">
               <div><dt class="label">Auto-log</dt><dd>Reads payment alerts from Malaysian bank apps, e-wallets and bank SMS on Android. Nothing is saved until you tap ✓.</dd></div>
               <div><dt class="label">Scan</dt><dd>Receipts and history screenshots read on the phone with ML Kit, in English, Malay and Chinese. Nothing is uploaded.</dd></div>
@@ -1563,7 +1579,7 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
             <div class="linea-meter"><i id="linea-meter" aria-hidden="true"></i><span class="label" id="linea-pct" role="status">0% coloured</span></div>
             <button type="button" id="linea-fill">Colour it all</button>
           </div>
-          <div class="linea-film" id="linea-film">
+          <div class="film">
             <video src="/linea/docs/linea-trailer.mp4" preload="none" playsinline tabindex="-1" aria-label="LINEA trailer: a pencil-drawn street turns to colour, then into a map, a shadow play and a neon city"></video>
             <button type="button"><img src="/assets/img/linea-trailer-poster.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
               <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Watch the trailer <small>0:21, with sound</small></span></button>
@@ -2370,19 +2386,23 @@ body[data-view="apps"] .nav .wrap { max-width: none; padding-left: calc(clamp(12
 </script>
 
 <script>
-/* LINEA trailer: nothing downloads until it is asked for; it pauses off screen and goes back to its cover at the end */
+/* App films: nothing downloads until one is asked for; it pauses off screen or when another starts, and goes back to its cover at the end */
 (function () {
-  var film = document.getElementById('linea-film'); if (!film) return;
-  var v = film.querySelector('video'), b = film.querySelector('button');
-  function cover() { film.classList.remove('is-on'); v.controls = false; v.tabIndex = -1; }
-  v.volume = 0.6;
-  b.addEventListener('click', function () {
-    film.classList.add('is-on'); v.controls = true; v.tabIndex = 0; v.focus({ preventScroll: true });
-    var p = v.play(); if (p) p.catch(function () { if (v.error) cover(); });
+  var films = document.querySelectorAll('.film'), all = document.querySelectorAll('.film video');
+  function hush(but) { Array.prototype.forEach.call(all, function (o) { if (o !== but) o.pause(); }); }
+  Array.prototype.forEach.call(films, function (film) {
+    var v = film.querySelector('video'), b = film.querySelector('button');
+    function cover() { film.classList.remove('is-on'); v.controls = false; v.tabIndex = -1; }
+    v.volume = 0.6;
+    b.addEventListener('click', function () {
+      film.classList.add('is-on'); v.controls = true; v.tabIndex = 0; v.focus({ preventScroll: true });
+      var p = v.play(); if (p) p.catch(function () { if (v.error) cover(); });
+    });
+    v.addEventListener('play', function () { hush(v); });
+    v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
+    new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
   });
-  v.addEventListener('ended', function () { if (document.fullscreenElement === v) document.exitFullscreen(); cover(); });
-  new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(film);
-  window.addEventListener('hashchange', function () { v.pause(); });
+  window.addEventListener('hashchange', function () { hush(); });
 })();
 </script>
 
